@@ -23,7 +23,7 @@ namespace CapybaraZenForce.Sim
 
     public enum Difficulty { Easy = 0, Medium = 1, Hard = 2, Impossible = 3 }
 
-    public enum GameMode { Campaign = 0, Survival = 1, BossRush = 2, Practice = 3, StressTest = 4 }
+    public enum GameMode { Campaign = 0, Survival = 1, BossRush = 2, Practice = 3, StressTest = 4, Sandbox = 5 }
 
     /// <summary>Elemental tags used by weapons, statuses and synergies.</summary>
     [Flags]

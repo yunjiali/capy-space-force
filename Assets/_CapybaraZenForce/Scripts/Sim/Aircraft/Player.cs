@@ -60,6 +60,7 @@ namespace CapybaraZenForce.Sim
         public PlayerSetup Setup;
         public AircraftDef Aircraft;
         public PilotDef Pilot;
+        public RunRules Rules = new RunRules();
 
         // ---- kinematics
         public float X, Y, Vx, Vy, PrevX, PrevY;
@@ -80,6 +81,7 @@ namespace CapybaraZenForce.Sim
         public int EmergencyCharges;
         public float NoHitTime;
         public int HitsTaken;
+        public int ShieldsLost;             // hits absorbed by shield pips
         public float HitFlash;
 
         // ---- progression inside the run
@@ -115,6 +117,7 @@ namespace CapybaraZenForce.Sim
         public int SpecialCharges = 1;
         public float SpecialA, SpecialB;    // ability scratch values
         public int SpecialUses;
+        public float SpecialLockout;        // brief re-trigger guard
 
         // ---- Zen
         public float Zen;
@@ -123,6 +126,9 @@ namespace CapybaraZenForce.Sim
         public float ZenDuration;           // total of the current activation
         public float ZenNovaTime;           // remaining ultimate beam time
         public float ZenShockTimer;
+        public float ZenTick, ZenFxTimer;   // ultimate damage tick / per-aircraft flourish timers
+        public bool ZenNovaStarted;
+        public float ZenHeldTime;           // seconds spent with a full meter (auto-Zen patience)
         public bool ZenReadyAnnounced;
         public int ZenUses;
         public int Grazes;
@@ -178,13 +184,13 @@ namespace CapybaraZenForce.Sim
             float coreMod = 1f + 0.02f * Level5(comp, ComponentKind.EnergyCore);
             float droneMod = 1f + 0.03f * Level5(comp, ComponentKind.DroneModule);
 
-            DamageMul = (1f + (a.Attack - 60) / 100f) * weaponMod * (1f + 0.10f * Mods[Stat.Damage]);
+            DamageMul = (1f + (a.Attack - 60) / 100f) * weaponMod * (1f + 0.10f * Mods[Stat.Damage]) * Rules.PlayerDamageMul;
             FireRateMul = (1f + (a.FireRate - 60) / 100f) * (1f + 0.10f * Mods[Stat.FireRate]);
             MoveSpeed = (6f + (a.Mobility - 60) * 0.055f) * engineMod * (1f + 0.08f * Mods[Stat.MoveSpeed]);
             PickupRadius = (1.6f + 0.1f * Level5(comp, ComponentKind.Engine)) * (1f + 0.4f * Mods[Stat.PickupRadius]);
             CritChance = 0.05f + 0.08f * Mods[Stat.CritChance] + 0.15f * Mods[Stat.PrismFacet];
             CritMul = 1.8f + 0.3f * Mods[Stat.CritDamage] + 0.25f * Mods[Stat.PrismFacet];
-            ZenGainMul = (0.8f + a.Special / 300f) * coreMod * (1f + 0.2f * Mods[Stat.ZenGain]);
+            ZenGainMul = (0.8f + a.Special / 300f) * coreMod * (1f + 0.2f * Mods[Stat.ZenGain]) * Rules.ZenGainMul;
             XpMul = 1f + 0.12f * Mods[Stat.XpGain];
             SecondaryMul = droneMod * (1f + 0.25f * Mods[Stat.DroneBoost]);
             BlastMul = 1f + 0.2f * Mods[Stat.BlastRadius];
@@ -193,6 +199,7 @@ namespace CapybaraZenForce.Sim
             if (diff.Level == Difficulty.Impossible) baseShields = 0;
             int newMaxShields = baseShields + diff.StartShields + Mods.Int(Stat.ExtraShields) + (Setup.BeginnerProtection ? 1 : 0)
                                 + (Mods.Has(Stat.ShieldEmitterOwned) ? 1 : 0);
+            if (Rules.NoShields) newMaxShields = 0;
             if (newMaxShields > MaxShields) Shields += newMaxShields - MaxShields;
             MaxShields = newMaxShields;
             if (Shields > MaxShields) Shields = MaxShields;
@@ -205,6 +212,7 @@ namespace CapybaraZenForce.Sim
                           + (Level5(comp, ComponentKind.Armour) >= 5 ? 0.25f : 0f);
 
             int newMaxHp = diff.PlayerHealth + Mods.Int(Stat.MaxHealth);
+            if (Rules.MaxHpOverride > 0) newMaxHp = Rules.MaxHpOverride;
             if (newMaxHp > MaxHp) Hp += newMaxHp - MaxHp;
             MaxHp = newMaxHp;
             if (Hp > MaxHp) Hp = MaxHp;

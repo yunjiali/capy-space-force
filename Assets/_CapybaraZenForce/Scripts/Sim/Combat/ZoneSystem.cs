@@ -66,6 +66,7 @@ namespace CapybaraZenForce.Sim
             Zone z = Spawn(s.Kind, x, y, s.Radius, tele, s.Duration, s.Strength);
             if (z == null) return null;
             z.Width = s.Width; z.Height = s.Height; z.Angle = s.Angle; z.Vx = s.Vx; z.Vy = s.Vy; z.Spin = s.Spin;
+            z.Param = s.Param;
             return z;
         }
 
@@ -397,6 +398,7 @@ namespace CapybaraZenForce.Sim
                         sim.AddArc(t.X + sim.Rng.Range(-0.6f, 0.6f), Field.HalfH, t.X, t.Y, 6, 0.2f);
                         sim.ChainLightning(owner, t.X, t.Y, t, 16f * owner.DamageMul, 2, 2.6f, 0.75f, ShotSource.Synergy);
                         sim.Events.Add(SimEventType.Explosion, t.X, t.Y, 0.8f, 0f, 3);
+                        sim.NoteSynergy(owner, Stat.SynThunderstorm, "syn_thunderstorm");
                     }
                     if ((z.Flags & 1) != 0)
                     {

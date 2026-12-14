@@ -48,8 +48,10 @@ namespace CapybaraZenForce.Sim
         public float param;         // weapon specific
         public int pierce;          // further enemies this shot may pass through
         public int bounces;
-        public int lastHitId;
+        public int lastHitId;       // most recent enemy struck (slot 0 of the hit memory)
         public float lastHitAge;
+        public int hitId1, hitId2, hitId3;          // older entries of the hit memory
+        public float hitAge1, hitAge2, hitAge3;
         public int targetId;
         public int weaponTag;       // weapon specific discriminator
         public Element element;
@@ -57,6 +59,31 @@ namespace CapybaraZenForce.Sim
         public ShotFlags flags;
         public ShotSource source;
         public byte owner;
+
+        /// <summary>A piercing shot may not strike the same enemy again for this long.</summary>
+        public const float RehitDelay = 0.3f;
+
+        /// <summary>True when this shot struck the enemy recently (a four-entry memory, so a shot passing through a cluster cannot ping-pong between targets).</summary>
+        public bool RecentlyHit(int enemyId)
+        {
+            return (enemyId == lastHitId && lastHitAge < RehitDelay) || (enemyId == hitId1 && hitAge1 < RehitDelay)
+                || (enemyId == hitId2 && hitAge2 < RehitDelay) || (enemyId == hitId3 && hitAge3 < RehitDelay);
+        }
+
+        public void RememberHit(int enemyId)
+        {
+            if (enemyId == lastHitId) { lastHitAge = 0f; return; }
+            if (enemyId == hitId1) { hitAge1 = 0f; return; }
+            if (enemyId == hitId2) { hitAge2 = 0f; return; }
+            if (enemyId == hitId3) { hitAge3 = 0f; return; }
+            hitId3 = hitId2; hitAge3 = hitAge2;
+            hitId2 = hitId1; hitAge2 = hitAge1;
+            hitId1 = lastHitId; hitAge1 = lastHitAge;
+            lastHitId = enemyId; lastHitAge = 0f;
+        }
+
+        public void ForgetHits() { lastHitId = 0; hitId1 = 0; hitId2 = 0; hitId3 = 0; }
+
     }
 
     /// <summary>Pooled, centrally simulated friendly projectiles.</summary>
@@ -78,7 +105,7 @@ namespace CapybaraZenForce.Sim
             if (s.radius <= 0f) s.radius = 0.12f;
             if (s.life <= 0f) s.life = 2.5f;
             s.age = 0f;
-            s.lastHitId = 0;
+            s.lastHitId = 0; s.hitId1 = 0; s.hitId2 = 0; s.hitId3 = 0;
             Items[Count] = s;
             TotalSpawned++;
             Count++;

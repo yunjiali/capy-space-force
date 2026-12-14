@@ -192,7 +192,7 @@ namespace CapybaraZenForce.Sim
         private void EmitBurst(GameSim sim, Emission e, float x, float y)
         {
             PatternDef d = e.Def;
-            float speedMul = sim.Diff.BulletSpeedMul * sim.World.BulletSpeedScale;
+            float speedMul = sim.Diff.BulletSpeedMul * sim.World.BulletSpeedScale * sim.Rules.BulletSpeedMul;
             float speed = (d.Speed + d.SpeedStep * e.Burst) * speedMul;
 
             // Resolve the base direction.

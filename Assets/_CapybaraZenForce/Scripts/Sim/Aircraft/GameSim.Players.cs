@@ -13,6 +13,7 @@ namespace CapybaraZenForce.Sim
             Player p = new Player();
             p.Index = index;
             p.Setup = setup;
+            p.Rules = Rules;
             p.Aircraft = Content.Aircraft(setup.AircraftId) ?? Content.Aircrafts[0];
             p.Pilot = Content.Pilot(setup.PilotId) ?? Content.Pilots[0];
             p.UpgradeStacks = new int[Content.Upgrades.Count];
@@ -31,6 +32,7 @@ namespace CapybaraZenForce.Sim
             p.ShieldRegenTimer = p.ShieldRegenTime;
             p.XpToNext = UpgradeSystem.XpForLevel(1);
             p.SpecialCooldown = p.SpecialCooldownMax * 0.5f;
+            p.SpecialCharges = 0;
 
             string[] secs = setup.SecondaryIds ?? Array.Empty<string>();
             if (secs.Length == 0 && p.Aircraft.DefaultSecondaryId != null) secs = new[] { p.Aircraft.DefaultSecondaryId };
@@ -270,6 +272,7 @@ namespace CapybaraZenForce.Sim
             if (p.Shields > 0)
             {
                 p.Shields--;
+                p.ShieldsLost++;
                 p.Invuln = 1.0f;
                 p.ShieldRegenTimer = p.ShieldRegenTime;
                 Events.Add(SimEventType.PlayerShieldBreak, p.X, p.Y, 0f, 0f, p.Index, p.Shields);

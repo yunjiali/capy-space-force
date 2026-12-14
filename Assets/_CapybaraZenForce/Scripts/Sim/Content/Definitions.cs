@@ -84,7 +84,7 @@ namespace CapybaraZenForce.Sim
         public uint Colour;
     }
 
-    public enum UpgradeCategory { Primary, Secondary, NewSecondary, Perk, Core, Synergy, Evolution, Survival }
+    public enum UpgradeCategory { Primary, Secondary, NewSecondary, Perk, Core, Synergy, Evolution, Survival, Consolation }
     public enum Rarity { Common = 0, Rare = 1, Epic = 2, Legendary = 3 }
     public enum PerkGroup { None, Offence, Defence, Utility, Zen }
 
@@ -108,6 +108,10 @@ namespace CapybaraZenForce.Sim
         public Element GrantsElements;
         public StatMod[] Mods = Array.Empty<StatMod>();
         public int MinPlayerLevel;
+        // Instant effects (consolation cards offered only when the real pool is exhausted)
+        public int InstantHeal, InstantCoins;
+        public float InstantZen;
+        public Stat[] RelevantStats = Array.Empty<Stat>();   // filled by the content DB: the stats this card writes
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -214,7 +218,8 @@ namespace CapybaraZenForce.Sim
         Teleport,       // blinks between positions (portals)
         Drift,          // slow drifting obstacle with constant velocity (P0 = vx)
         Chase,          // keeps a set distance above the player's x
-        Boss            // driven by the boss controller
+        Boss,           // driven by the boss controller
+        Still           // never moves (training dummies)
     }
 
     [Flags]
@@ -329,6 +334,9 @@ namespace CapybaraZenForce.Sim
         public string SoundSet;
         public int CoinReward = 60;
         public int Score = 20000;
+        // Filled by the content database: the enemy records used for the body and each module.
+        public EnemyDef BodyDef;
+        public EnemyDef[] ModuleDefs = Array.Empty<EnemyDef>();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -349,7 +357,9 @@ namespace CapybaraZenForce.Sim
     {
         public ZoneKind Kind;
         public float X, Y, Radius, Width, Height, Angle, Vx, Vy, Telegraph, Duration, Spin, Strength;
+        public float Param;                 // kind specific: shockwave gap count, barrier arm count, gate blink time …
         public bool AtPlayer;
+        public bool AttachToBoss;           // X/Y are offsets from the boss and the zone follows it
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -404,6 +414,9 @@ namespace CapybaraZenForce.Sim
         public string UnlocksAircraftId;
         public float EnemyHealthScale = 1f;                 // world progression
         public float BulletSpeedScale = 1f;
+        public ZoneSpawn[] Hazards = Array.Empty<ZoneSpawn>();   // this world's signature hazards (Survival draws from these)
+        public PickupKind BonusPickup = PickupKind.ZenOrange;     // world flavoured bonus drop
+        public float Duration;                              // seconds of scripted timeline (filled by the content DB)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -451,5 +464,42 @@ namespace CapybaraZenForce.Sim
         public string Id, Name, Description;
         public int CostCrystals;
         public float HueShift;
+    }
+
+    /// <summary>An optional challenge modifier for Survival and Boss Rush. Harder rules pay a reward bonus.</summary>
+    public sealed class ModifierDef
+    {
+        public int Index;
+        public string Id, Name, Description;
+        public float RewardBonus;           // added to the run's reward multiplier (0.2 = +20 %)
+        public float BulletSpeedMul = 1f, EnemyHealthMul = 1f, PlayerDamageMul = 1f, ZenGainMul = 1f, EliteChanceMul = 1f, FireIntervalMul = 1f;
+        public int MaxHpOverride;           // 0 = unchanged
+        public bool NoShields;
+    }
+
+    /// <summary>The combined effect of the active challenge modifiers for one run.</summary>
+    public sealed class RunRules
+    {
+        public float BulletSpeedMul = 1f, EnemyHealthMul = 1f, PlayerDamageMul = 1f, ZenGainMul = 1f, EliteChanceMul = 1f, FireIntervalMul = 1f;
+        public float RewardMul = 1f;
+        public int MaxHpOverride;
+        public bool NoShields;
+
+        public static RunRules From(string[] modifierIds)
+        {
+            RunRules r = new RunRules();
+            if (modifierIds == null) return r;
+            for (int i = 0; i < modifierIds.Length; i++)
+            {
+                ModifierDef m = Content.Modifier(modifierIds[i]);
+                if (m == null) continue;
+                r.BulletSpeedMul *= m.BulletSpeedMul; r.EnemyHealthMul *= m.EnemyHealthMul; r.PlayerDamageMul *= m.PlayerDamageMul;
+                r.ZenGainMul *= m.ZenGainMul; r.EliteChanceMul *= m.EliteChanceMul; r.FireIntervalMul *= m.FireIntervalMul;
+                r.RewardMul += m.RewardBonus;
+                if (m.MaxHpOverride > 0) r.MaxHpOverride = r.MaxHpOverride > 0 ? Math.Min(r.MaxHpOverride, m.MaxHpOverride) : m.MaxHpOverride;
+                if (m.NoShields) r.NoShields = true;
+            }
+            return r;
+        }
     }
 }

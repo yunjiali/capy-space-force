@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Compiles the engine-free simulation exactly as Unity will (C# 9, .NET Standard 2.1) from the
+    sources under Assets/_CapybaraZenForce/Scripts/Sim. No UnityEngine reference is available here,
+    so any accidental engine dependency is a compile error.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>CapybaraZenForce.Sim</AssemblyName>
+    <RootNamespace>CapybaraZenForce.Sim</RootNamespace>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/_CapybaraZenForce/Scripts/Sim/**/*.cs" LinkBase="Sim" />
+  </ItemGroup>
+</Project>

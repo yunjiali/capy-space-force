@@ -24,7 +24,7 @@ namespace CapybaraZenForce.Sim
                 ref PlayerShot s = ref items[i];
                 Player owner = Players[s.owner < Players.Length ? s.owner : 0];
                 s.age += dt;
-                s.lastHitAge += dt;
+                s.lastHitAge += dt; s.hitAge1 += dt; s.hitAge2 += dt; s.hitAge3 += dt;
 
                 // ---- steering
                 if (s.homing > 0f)
@@ -72,7 +72,7 @@ namespace CapybaraZenForce.Sim
                     if (bounced)
                     {
                         s.bounces--;
-                        s.lastHitId = 0;
+                        s.ForgetHits();
                         if ((s.flags & ShotFlags.Notify) != 0)
                         {
                             Weapon w = WeaponFor(owner, ref s);
@@ -100,7 +100,7 @@ namespace CapybaraZenForce.Sim
                     if (!e.Alive) continue;
                     bool friendlyPod = (e.Def.Flags & EnemyFlags.Friendly) != 0;
                     if (!friendlyPod && !e.Targetable && (e.Def.Flags & EnemyFlags.Indestructible) == 0) continue;
-                    if (e.Id == s.lastHitId && s.lastHitAge < 0.3f) continue;
+                    if (s.RecentlyHit(e.Id)) continue;
                     float r = s.radius + e.Radius;
                     if (MathX.DistSqPointSegment(e.X, e.Y, px, py, s.x, s.y) > r * r) continue;
 
@@ -116,7 +116,7 @@ namespace CapybaraZenForce.Sim
                     }
                     else HitEnemyWithShot(owner, ref s, e);
 
-                    s.lastHitId = e.Id; s.lastHitAge = 0f;
+                    s.RememberHit(e.Id);
                     bool solid = (e.Def.Flags & EnemyFlags.Indestructible) != 0;
                     if (!solid && ((s.flags & ShotFlags.PierceAll) != 0 || s.pierce > 0))
                     {

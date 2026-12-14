@@ -201,9 +201,9 @@ namespace CapybaraZenForce.Sim
             ModifierSet m = p.Mods;
             float ox = p.X, oy = MuzzleY(p);
             bool evo = m.Has(Stat.ArcEvo);
-            int chains = evo ? 12 : 2 + 2 * m.Int(Stat.ArcChain);
+            int chains = evo ? 10 : 2 + 2 * m.Int(Stat.ArcChain);
             float range = evo ? 3.6f : 2.7f;
-            float falloff = evo ? 0.92f : 0.75f;
+            float falloff = evo ? 0.8f : 0.68f;
             float dmg = 9f * p.DamageMul * intensity;
 
             // Acquire the nearest target in the forward arc.
@@ -216,11 +216,11 @@ namespace CapybaraZenForce.Sim
             int over = m.Int(Stat.ArcOvercharge);
             bool bolt = over > 0 && _strikes % (5 - over) == 0;
             Strike(sim, p, ox, oy, _target, dmg, chains, range, falloff, bolt);
-            if (_target2 != null && _target2.Alive) Strike(sim, p, ox, oy, _target2, dmg * 0.8f, chains, range, falloff, false);
+            if (_target2 != null && _target2.Alive) Strike(sim, p, ox, oy, _target2, dmg * 0.6f, chains / 2, range, falloff, false);
             if (m.Has(Stat.ArcFork) && m.Int(Stat.ArcFork) >= 2)
             {
                 Enemy third = Pick(sim, p, _target, _target2);
-                if (third != null) Strike(sim, p, ox, oy, third, dmg * 0.65f, chains, range, falloff, false);
+                if (third != null) Strike(sim, p, ox, oy, third, dmg * 0.45f, chains / 2, range, falloff, false);
             }
 
             float tick = 1f / TicksPerSecond;
@@ -470,7 +470,7 @@ namespace CapybaraZenForce.Sim
             float maxLen = MaxLength(oy, AimNow);
             float w = Width(p);
             bool evo = m.Has(Stat.FrostEvo);
-            float dmg = 3.4f * p.DamageMul * intensity;
+            float dmg = 3.8f * p.DamageMul * intensity;
             float chill = (evo ? 0.3f : 0.075f) * intensity;
 
             int n = sim.RayEnemies(ox, oy, AimNow, maxLen, w * 0.5f, Hits);
@@ -498,7 +498,7 @@ namespace CapybaraZenForce.Sim
                     _fieldTimer = 2f;
                     float px = first != null ? first.X : ox + MathF.Cos(AimNow) * 6f;
                     float py = first != null ? first.Y : oy + MathF.Sin(AimNow) * 6f;
-                    Zone z = sim.Zones.Spawn(ZoneKind.FrostField, px, py, 1.25f, 0f, 2.5f, 1.5f * p.DamageMul, p.Index);
+                    Zone z = sim.Zones.Spawn(ZoneKind.FrostField, px, py, 1.25f, 0f, 2.5f, 3f * p.DamageMul, p.Index);
                     if (z != null) { z.Flags = wide >= 2 ? 1 : 0; z.Vy = -sim.World.ScrollSpeed * 0.3f; }
                 }
             }
@@ -511,7 +511,7 @@ namespace CapybaraZenForce.Sim
                     _crystalTimer = 1.2f / crystal;
                     for (int side = -1; side <= 1; side += 2)
                     {
-                        PlayerShot s = NewShot(p, ShotSource.Primary, ShotKind.IceCrystal, ox + side * 0.5f, oy - 0.1f, AimNow + side * 0.07f, 15f, 9f * p.DamageMul, Element.Frost);
+                        PlayerShot s = NewShot(p, ShotSource.Primary, ShotKind.IceCrystal, ox + side * 0.5f, oy - 0.1f, AimNow + side * 0.07f, 15f, 16f * p.DamageMul, Element.Frost);
                         s.flags = ShotFlags.Chill; s.status = 0.3f; s.pierce = 1; s.life = 1.1f; s.weaponTag = Tag;
                         sim.Shots.Spawn(ref s);
                     }
@@ -777,10 +777,10 @@ namespace CapybaraZenForce.Sim
             float ox = p.X, oy = MuzzleY(p);
             float maxLen = MaxLength(oy, AimNow);
             float w = Width(p);
-            float dmg = 7f * p.DamageMul * intensity;
+            float dmg = 6.2f * p.DamageMul * intensity;
             int through = m.Int(Stat.PrismThrough);
-            int refract = m.Int(Stat.PrismRefract);
             bool evo = m.Has(Stat.PrismEvo);
+            int refract = m.Int(Stat.PrismRefract) + (evo ? 1 : 0);     // Kaleidoscope always refracts, even without the Refraction card
             float tick = 1f / TicksPerSecond;
             _refracted.Clear();
 
@@ -806,7 +806,7 @@ namespace CapybaraZenForce.Sim
                 float ex = e.X, ey = e.Y;
                 ApplySpectrum(sim, p, e, spectrum);
                 sim.DamageEnemy(e, dmg, p, Element.Prism, ShotSource.Primary);
-                if (pulse && e.Alive) sim.DamageEnemy(e, 14f * m[Stat.PrismPulse] * p.DamageMul, p, Element.Prism, ShotSource.Primary, false);
+                if (pulse && e.Alive) sim.DamageEnemy(e, 24f * m[Stat.PrismPulse] * p.DamageMul, p, Element.Prism, ShotSource.Primary, false);
                 Hitting = true;
                 if (refract > 0) Refract(sim, p, e, ex, ey, AimNow, dmg * (evo ? 0.7f : 0.45f), refract, evo ? 2 : 1);
                 struck++;

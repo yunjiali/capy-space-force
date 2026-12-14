@@ -14,7 +14,7 @@ namespace CapybaraZenForce.Sim
             if (def == null || Enemies.Count >= 160) return null;
             Enemy e = _enemyPool.Count > 0 ? _enemyPool.Pop() : new Enemy();
             e.Reset(_nextEnemyId++, def, x, y);
-            float hpMul = Diff.EnemyHealthMul * World.EnemyHealthScale * CoopHealthMul * Director.HealthScale;
+            float hpMul = Diff.EnemyHealthMul * World.EnemyHealthScale * CoopHealthMul * Director.HealthScale * Rules.EnemyHealthMul;
             if ((def.Flags & (EnemyFlags.Indestructible | EnemyFlags.Friendly)) != 0) hpMul = 1f;
             e.Hp = e.MaxHp = def.Health * hpMul;
             if (elite && !e.Elite)
@@ -335,7 +335,7 @@ namespace CapybaraZenForce.Sim
                 if (em.MaxActivations > 0 && e.EmitterCounts[i] >= em.MaxActivations) continue;
                 e.EmitterTimers[i] -= dt;
                 if (e.EmitterTimers[i] > 0f) continue;
-                e.EmitterTimers[i] += em.Interval * Diff.FireIntervalMul * Director.FireIntervalScale;
+                e.EmitterTimers[i] += em.Interval * Diff.FireIntervalMul * Director.FireIntervalScale * Rules.FireIntervalMul;
                 e.EmitterCounts[i]++;
                 Emissions.Start(this, em.Pattern, e.Id, e.X, e.Y);
             }

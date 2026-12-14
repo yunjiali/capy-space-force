@@ -147,7 +147,9 @@ namespace CapybaraZenForce.Sim
                 {
                     TickTimer += interval;
                     Volley++;
+                    int outerArea = sim.BeginAreaHit();     // one beam tick = one area attack (see GameSim.AreaHitId)
                     BeamTick(sim, p, Intensity);
+                    sim.EndAreaHit(outerArea);
                 }
                 Sustain(sim, p, dt);
             }

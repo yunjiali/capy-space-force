@@ -15,6 +15,8 @@ namespace CapybaraZenForce.Sim
         public bool EmitEvents = true;
         public int StartLevelUps;                               // free upgrade picks at the start (Boss Rush)
         public int StartSegment;                                // survival / gauntlet continuation
+        /// <summary>Profile unlock ids that gate some upgrade cards; null = everything unlocked (tests, practice).</summary>
+        public HashSet<string> Unlocks;
         public int BulletCapacity = 4096;
         public int ShotCapacity = 2048;
     }
@@ -61,6 +63,7 @@ namespace CapybaraZenForce.Sim
         public readonly SimConfig Config;
         public readonly DifficultyDef Diff;
         public readonly WorldDef World;
+        public readonly RunRules Rules;
         public readonly Rng Rng;
         public readonly Rng UpgradeRng;
         public readonly Rng DropRng;
@@ -97,12 +100,15 @@ namespace CapybaraZenForce.Sim
         private int _nextEnemyId = 1;
         private readonly List<Enemy> _query = new List<Enemy>(64);
         private int _queryStamp;
+        /// <summary>Short-lived scratch list for systems that need the enemies hit by one call (never held across calls).</summary>
+        public readonly List<Enemy> ScratchEnemies = new List<Enemy>(64);
 
         public GameSim(SimConfig config)
         {
             Config = config ?? throw new ArgumentNullException(nameof(config));
             Diff = Content.Difficulty(config.Difficulty);
             World = Content.World(config.WorldId) ?? Content.Worlds[0];
+            Rules = RunRules.From(config.Modifiers);
             Rng = new Rng(config.Seed, 11UL);
             UpgradeRng = new Rng(config.Seed ^ 0xA5A5A5A5UL, 23UL);
             DropRng = new Rng(config.Seed ^ 0x5EEDUL, 37UL);

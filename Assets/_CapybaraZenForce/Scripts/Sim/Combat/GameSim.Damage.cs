@@ -17,6 +17,8 @@ namespace CapybaraZenForce.Sim
         /// Applies damage from a player to an enemy, resolving crits, armour, statuses, boss rules
         /// and synergy reactions. Returns the damage actually dealt.
         /// </summary>
+        private int _thunderFrame = -1000;
+
         public float DamageEnemy(Enemy e, float amount, Player src, Element element, ShotSource source, bool canCrit = true, bool silent = false)
         {
             if (e == null || !e.Alive || e.Invulnerable || amount <= 0f) return 0f;
@@ -30,6 +32,10 @@ namespace CapybaraZenForce.Sim
                 if (src.ZenActive) amount *= 1.5f;
                 if (src.CoopLink) amount *= 1.25f;
                 if (source == ShotSource.Zen) amount *= 1f + 0.25f * src.Mods[Stat.ZenUltimateDamage];
+                // Diminishing returns: every primary-weapon card adds projectiles, blasts or chains of its own, so each
+                // individual hit is trimmed slightly as the weapon grows. Keeps a fully built weapon near 4-5x its base
+                // output instead of 8x, which narrows the gap between a careful build and a child's random picks.
+                if (source == ShotSource.Primary) amount *= PrimaryEfficiency(src.WeaponLevel - (src.Evolved ? 2 : 0));   // the evolution itself is free
             }
 
             EnemyFlags flags = e.Def.Flags;
@@ -49,7 +55,18 @@ namespace CapybaraZenForce.Sim
                 if (e.Pulled && src.Mods.Has(Stat.SynSingularityBlades) && (element & Element.Blade) != 0) amount *= 1.6f;
             }
             amount *= e.DamageTakenMul;
-            if (e.Boss != null) amount = e.Boss.FilterDamage(this, e, amount);
+            if (e.Boss != null)
+            {
+                Boss boss = e.Boss;
+                amount = boss.FilterDamage(this, e, amount, src);
+                if (boss.PassedThrough > 0f)
+                {
+                    // A weak point took the hit on the body's behalf: credit it like any other damage.
+                    if (src != null) src.DamageDealt += boss.PassedThrough;
+                    if (!silent) Events.Add(SimEventType.EnemyHit, e.X, e.Y, boss.PassedThrough, 2f, e.Id, (int)element);
+                    boss.PassedThrough = 0f;
+                }
+            }
             if (amount <= 0f) return 0f;
 
             e.Hp -= amount;
@@ -71,6 +88,9 @@ namespace CapybaraZenForce.Sim
             if (e.Hp <= 0f && e.Alive) KillEnemy(e, src);
             return amount;
         }
+
+        /// <summary>Per-hit damage factor of a primary weapon at a given weapon level (1 = no upgrades).</summary>
+        public static float PrimaryEfficiency(int weaponLevel) => 1f / (1f + 0.05f * Math.Max(0, weaponLevel - 1));
 
         /// <summary>Elemental reactions and "on hit" perks. Guarded against recursion by the caller.</summary>
         private void React(Enemy e, float amount, Player src, Element element, ShotSource source, bool crit)
@@ -114,6 +134,23 @@ namespace CapybaraZenForce.Sim
                     if (z != null) { z.X2 = o.X; z.Y2 = o.Y; }
                     NoteSynergy(src, Stat.SynFracture, "syn_fracture");
                 }
+            }
+
+            // --- Cosmic Thunderstorm: gravity calls lightning down (also fed by gravity wells, see ZoneSystem).
+            if (m.Has(Stat.SynThunderstorm) && Frame - _thunderFrame > 36 &&
+                ((element & Element.Gravity) != 0 || (e.Pulled && (element & Element.Lightning) != 0)))
+            {
+                _thunderFrame = Frame;
+                AddArc(e.X + Rng.Range(-0.6f, 0.6f), Field.HalfH, e.X, e.Y, 6, 0.2f);
+                ChainLightning(src, e.X, e.Y, e, 14f * src.DamageMul, 2, 2.6f, 0.75f, ShotSource.Synergy);
+                NoteSynergy(src, Stat.SynThunderstorm, "syn_thunderstorm");
+            }
+
+            // --- Black Flame Vortex: fire caught in gravity burns black and stacks.
+            if (m.Has(Stat.SynBlackFlame) && source != ShotSource.Core &&
+                (((element & Element.Gravity) != 0 && e.IsBurning) || ((element & Element.Fire) != 0 && (e.Pulled || (e.LastHitElement & Element.Gravity) != 0))))
+            {
+                if (((Frame + e.Id) % 6) == 0) ApplyBlackFlame(e, src);
             }
 
             if (source != ShotSource.Primary) return;
@@ -240,14 +277,33 @@ namespace CapybaraZenForce.Sim
             if (n == 0) return 0;
             Enemy[] tmp = RentTemp(n);
             for (int i = 0; i < n; i++) tmp[i] = _aoe[i];
+            int outer = BeginAreaHit();
             for (int i = 0; i < n; i++)
             {
                 if (DamageEnemy(tmp[i], damage, src, element, source, false) > 0f) hits++;
                 tmp[i] = null;
             }
+            EndAreaHit(outer);
             ReturnTemp(tmp);
             return hits;
         }
+
+        /// <summary>
+        /// Identifies the area attack in progress (0 = none). One explosion, beam tick or sweep can touch
+        /// several parts of the same boss; the boss uses this id to take the strongest of those hits
+        /// rather than their sum, so area weapons are not multiplied by the number of modules.
+        /// </summary>
+        public int AreaHitId;
+        private int _areaHitSerial;
+
+        public int BeginAreaHit()
+        {
+            int outer = AreaHitId;
+            AreaHitId = ++_areaHitSerial;
+            return outer;
+        }
+
+        public void EndAreaHit(int outer) { AreaHitId = outer; }
 
         private readonly Stack<Enemy[]> _tempPool = new Stack<Enemy[]>();
         private Enemy[] RentTemp(int n)
@@ -326,6 +382,7 @@ namespace CapybaraZenForce.Sim
             Enemy[] tmp = RentTemp(n);
             for (int i = 0; i < n; i++) tmp[i] = _aoe[i];
             int hits = 0;
+            int outer = BeginAreaHit();
             for (int i = 0; i < n; i++)
             {
                 Enemy e = tmp[i];
@@ -336,6 +393,7 @@ namespace CapybaraZenForce.Sim
                 if (damage > 0f && DamageEnemy(e, damage, src, element, source, true) > 0f) hits++;
                 else if (damage <= 0f) hits++;
             }
+            EndAreaHit(outer);
             ReturnTemp(tmp);
             return hits;
         }

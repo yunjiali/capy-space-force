@@ -20,7 +20,7 @@ namespace CapybaraZenForce.Sim
             Volley++;
 
             float aim = AimAngle(sim, p);
-            float dmg = 6f * p.DamageMul;
+            float dmg = 3.6f * p.DamageMul;
             int barrels = 2 + 2 * m.Int(Stat.VulcanTwin) + Extra(p);
             int pierce = m.Int(Stat.VulcanZest);
             bool evo = m.Has(Stat.VulcanEvo);
@@ -71,7 +71,7 @@ namespace CapybaraZenForce.Sim
             float baseA = MathF.Atan2(s.dirY, s.dirX);
             for (int i = -1; i <= 1; i++)
             {
-                PlayerShot c = NewShot(p, ShotSource.Primary, ShotKind.OrangePellet, ex, ey, baseA + i * 0.55f, 15f, s.damage * 0.35f, Element.Zen);
+                PlayerShot c = NewShot(p, ShotSource.Primary, ShotKind.OrangePellet, ex, ey, baseA + i * 0.55f, 15f, s.damage * 0.3f, Element.Zen);
                 c.param = 1f; c.life = 0.35f; c.radius = 0.08f; c.lastHitId = e.Id; c.flags = ShotFlags.NoCrit;
                 int idx = sim.Shots.Spawn(ref c);
                 if (idx >= 0) sim.Shots.Items[idx].lastHitId = e.Id;
@@ -219,7 +219,7 @@ namespace CapybaraZenForce.Sim
             for (int i = 0; i < count; i++)
             {
                 float f = count > 1 ? (float)i / (count - 1) - 0.5f : 0f;
-                Lob(sim, p, p.X + f * 0.6f, MuzzleY(p), aim + f * 0.45f, range, 26f * p.DamageMul, giant && i == count / 2, m.Int(Stat.CoconutBounce));
+                Lob(sim, p, p.X + f * 0.6f, MuzzleY(p), aim + f * 0.45f, range, (count > 1 ? 22f : 28f) * p.DamageMul, giant && i == count / 2, m.Int(Stat.CoconutBounce));
             }
             sim.Events.Add(SimEventType.ShotFired, p.X, p.Y, 0f, 0f, p.Index, 102);
         }
@@ -253,7 +253,7 @@ namespace CapybaraZenForce.Sim
                 for (int i = 0; i < n; i++)
                 {
                     float a = MathX.Tau * i / n + 0.4f;
-                    PlayerShot c = NewShot(p, ShotSource.Primary, ShotKind.MiniCoconut, x, y, a, 6.5f, dmg * 0.35f, Element.Blast);
+                    PlayerShot c = NewShot(p, ShotSource.Primary, ShotKind.MiniCoconut, x, y, a, 6.5f, dmg * 0.22f, Element.Blast);
                     c.blast = 0.6f; c.life = 0.28f; c.radius = 0.14f; c.flags = ShotFlags.ExplodeOnExpire | ShotFlags.NoCrit;
                     int idx = sim.Shots.Spawn(ref c);
                     if (idx >= 0 && hit != null) sim.Shots.Items[idx].lastHitId = hit.Id;
@@ -282,7 +282,7 @@ namespace CapybaraZenForce.Sim
                 {
                     float a = MathF.Atan2(next.Y - y, next.X - x);
                     float range = MathF.Sqrt(MathX.Sqr(next.X - x) + MathX.Sqr(next.Y - y));
-                    PlayerShot c = NewShot(p, ShotSource.Primary, ShotKind.Coconut, x, y, a, 10f, dmg * 0.7f, Element.Blast);
+                    PlayerShot c = NewShot(p, ShotSource.Primary, ShotKind.Coconut, x, y, a, 10f, dmg * 0.55f, Element.Blast);
                     c.blast = s.blast; c.radius = 0.22f; c.life = MathX.Max(0.15f, range / 10f);
                     c.flags = ShotFlags.ExplodeOnExpire | ShotFlags.Notify | ShotFlags.NoCrit;
                     c.bounces = s.bounces - 1; c.weaponTag = Tag;
@@ -329,13 +329,13 @@ namespace CapybaraZenForce.Sim
             for (int i = 0; i < main; i++)
             {
                 float f = main > 1 ? (float)i / (main - 1) - 0.5f : 0f;
-                Bubble(sim, p, p.X + f * 0.5f, MuzzleY(p), aim + f * 0.3f + ((Volley & 1) == 0 ? 0.12f : -0.12f), 1f, false);
+                Bubble(sim, p, p.X + f * 0.5f, MuzzleY(p), aim + f * 0.3f + ((Volley & 1) == 0 ? 0.06f : -0.06f), 1f, false);
             }
             int foam = 2 * m.Int(Stat.BubbleFoam);
             for (int i = 0; i < foam; i++)
             {
                 float f = (float)i / (foam - 1) - 0.5f;
-                Bubble(sim, p, p.X + f * 0.4f, MuzzleY(p), aim + f * 0.9f, 0.4f, true);
+                Bubble(sim, p, p.X + f * 0.4f, MuzzleY(p), aim + f * 0.7f, 0.5f, true);
             }
             sim.Events.Add(SimEventType.ShotFired, p.X, p.Y, 0f, 0f, p.Index, 103);
         }
@@ -344,14 +344,14 @@ namespace CapybaraZenForce.Sim
         {
             ModifierSet m = p.Mods;
             float big = 1f + 0.25f * m[Stat.BubbleBig];
-            PlayerShot s = NewShot(p, ShotSource.Primary, mini ? ShotKind.MiniBubble : ShotKind.BubbleShot, x, y, angle, mini ? 8f : 6.5f, 9.5f * p.DamageMul * scale, Element.Bubble);
+            PlayerShot s = NewShot(p, ShotSource.Primary, mini ? ShotKind.MiniBubble : ShotKind.BubbleShot, x, y, angle, mini ? 9f : 7.5f, 13f * p.DamageMul * scale, Element.Bubble);
             s.radius = (mini ? 0.15f : 0.26f) * big;
             s.blast = (mini ? 0.35f : 0.55f) * big;
             s.life = 2.6f; s.bounces = 1 + 2 * m.Int(Stat.BubbleBounce);
             s.flags = ShotFlags.WallBounce | ShotFlags.Soak | ShotFlags.ExplodeOnExpire | ShotFlags.Notify | ShotFlags.NoCrit;
             s.status = 3f;
             if (m.Has(Stat.BubbleSoap) && !mini) { s.flags |= ShotFlags.AbsorbBullets; s.param = 2f * m[Stat.BubbleSoap]; }
-            if (m.Has(Stat.BubbleEvo)) s.homing = 1.4f;
+            if (m.Has(Stat.BubbleEvo)) s.homing = 2.6f;
             s.weaponTag = Tag;
             sim.Shots.Spawn(ref s);
         }
@@ -376,7 +376,7 @@ namespace CapybaraZenForce.Sim
             for (int i = 0; i < n; i++)
             {
                 float a = MathX.Tau * i / n + 0.3f;
-                PlayerShot c = NewShot(p, ShotSource.Primary, ShotKind.MiniBubble, s.x, s.y, a, 6f, s.damage * 0.35f, Element.Bubble);
+                PlayerShot c = NewShot(p, ShotSource.Primary, ShotKind.MiniBubble, s.x, s.y, a, 6f, s.damage * 0.5f, Element.Bubble);
                 c.radius = 0.14f; c.blast = 0.35f; c.life = 0.5f; c.status = 3f;
                 c.flags = ShotFlags.Soak | ShotFlags.ExplodeOnExpire | ShotFlags.NoCrit;
                 int idx = sim.Shots.Spawn(ref c);

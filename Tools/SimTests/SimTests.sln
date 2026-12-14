@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CapybaraZenForce.Sim", "Sim\CapybaraZenForce.Sim.csproj", "{05BF9AE1-1B8E-4F65-B502-7BBCF8E645A2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CapybaraZenForce.Sim.Tests", "Tests\CapybaraZenForce.Sim.Tests.csproj", "{22F9F115-217D-401C-B817-073F0CE16229}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Balance", "Balance\Balance.csproj", "{31DD6B90-E94C-438C-985C-5EC91C8DA846}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{05BF9AE1-1B8E-4F65-B502-7BBCF8E645A2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{05BF9AE1-1B8E-4F65-B502-7BBCF8E645A2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{05BF9AE1-1B8E-4F65-B502-7BBCF8E645A2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{05BF9AE1-1B8E-4F65-B502-7BBCF8E645A2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{22F9F115-217D-401C-B817-073F0CE16229}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22F9F115-217D-401C-B817-073F0CE16229}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22F9F115-217D-401C-B817-073F0CE16229}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22F9F115-217D-401C-B817-073F0CE16229}.Release|Any CPU.Build.0 = Release|Any CPU
+		{31DD6B90-E94C-438C-985C-5EC91C8DA846}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{31DD6B90-E94C-438C-985C-5EC91C8DA846}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{31DD6B90-E94C-438C-985C-5EC91C8DA846}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{31DD6B90-E94C-438C-985C-5EC91C8DA846}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
