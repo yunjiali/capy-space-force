@@ -4,6 +4,8 @@
     "references": [
         "CapybaraZenForce.Sim",
         "CapybaraZenForce.Game",
+        "Unity.InputSystem",
+        "CapybaraZenForce.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

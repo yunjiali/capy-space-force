@@ -1,0 +1,5 @@
+/* CAPYBARA Space Force runtime theme: Unity's default runtime theme plus the game's style sheet. */
+@import url("unity-theme://default");
+@import url("Czf.uss");
+
+VisualElement {}

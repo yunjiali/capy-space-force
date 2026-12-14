@@ -3,7 +3,8 @@
     "rootNamespace": "CapybaraZenForce.Game",
     "references": [
         "CapybaraZenForce.Sim",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

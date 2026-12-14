@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Declarations of the few URP members Scripts/GameUrp calls (see UrpStubs.cs). Compile-check only. -->
+  <PropertyGroup>
+    <AssemblyName>Unity.RenderPipelines.Universal.Runtime.Stubs</AssemblyName>
+    <UnityEditorRefs>false</UnityEditorRefs>
+    <DefineConstants>$(UnityDefinesCommon)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="UrpStubs.cs" />
+  </ItemGroup>
+</Project>

@@ -116,34 +116,74 @@ float3 czf_backdrop(int style, float2 p, float scroll, float t, float3 cTop, flo
         float win = step(0.72, czf_hash21(floor(g * 6.0))) * roof * step(0.5, h);
         c += cTop * win * 0.14;
     }
-    else if (style == 8)        // Asteroid Frontier: stars, nebula, drifting dust
+    else if (style == 8)        // Asteroid Frontier: nebula, a belt of warm dust, tumbling rock silhouettes
     {
         float neb = czf_fbm3(q * 0.09 + float2(5.0, 1.0));
         c = lerp(cBottom, cTop, neb * neb);
         c += cAccent * pow(czf_fbm2(q * 0.14 + 20.0), 3.0) * 0.35;
         c += czf_v3(1.0) * czf_bd_stars(q * 1.4, 0.10, 0.07) * 0.55;
-        c += cFog * czf_bd_stars(q2 * 0.7, 0.06, 0.10) * 0.5;
-        c += cGround * smoothstep(0.6, 0.8, czf_noise(q2 * 0.35)) * 0.10;
+        float belt = czf_glow(czf_mod(q.y * 0.5 + q.x * 0.35, 9.0) - 4.5, 1.5);
+        c += cGround * belt * (0.20 + 0.45 * czf_fbm2(q * 0.5));
+        // far rocks: small and dim
+        float2 gf = q * 0.9;
+        float2 hf = czf_hash22(floor(gf));
+        float2 ff = frac(gf) - 0.5 - (hf - 0.5) * 0.5;
+        float df = czf_sd_ngon(czf_rot(ff, hf.x * 6.0 + t * 0.05), 5.0 + floor(hf.y * 3.0), 0.10 + hf.x * 0.12);
+        c = lerp(c, cGround * 0.6, step(0.55, hf.y) * (1.0 - smoothstep(0.0, 0.03, df)) * 0.8);
+        // near rocks: larger, craggy, lit from the upper left
+        float2 gn = q2 * 0.42;
+        float2 hn = czf_hash22(floor(gn) + 31.0);
+        float2 fn = frac(gn) - 0.5 - (hn - 0.5) * 0.4;
+        float2 rn = czf_rot(fn, hn.y * 6.0 + t * (hn.x - 0.5) * 0.12);
+        float dn = czf_sd_ngon(rn, 5.0 + floor(hn.x * 3.0), 0.16 + hn.y * 0.14) + (czf_noise(rn * 9.0 + hn * 20.0) - 0.5) * 0.05;
+        float rock = step(0.5, hn.x) * (1.0 - smoothstep(0.0, 0.02, dn));
+        float lit = saturate(0.55 + (fn.y - fn.x) * 1.9) * (0.75 + 0.5 * czf_noise(rn * 14.0));
+        c = lerp(c, lerp(cGround * 0.35, cGround * 1.25 + cFog * 0.25, lit), rock);
     }
-    else if (style == 9)        // Gravity Galaxy: lensed star streams around distant wells
+    else if (style == 9)        // Gravity Galaxy: spiral wells with lensing rings, and the grid of space bent around them
     {
-        float2 w = float2(sin(q.y * 0.05) * 3.0, czf_mod(q.y, 28.0) - 14.0);
-        float2 dv = float2(p.x - w.x, czf_mod(q.y, 28.0) - 14.0);
+        float wy = czf_mod(q.y, 21.0) - 10.5;
+        float wx = (czf_hash11(floor(q.y / 21.0) * 7.3 + 2.0) - 0.5) * 5.0;
+        float2 dv = float2(p.x - wx, wy);
         float r = length(dv);
         float a = atan2(dv.y, dv.x);
         float arms = 0.5 + 0.5 * sin(a * 2.0 + log(max(r, 0.05)) * 4.0 - t * 0.3);
         c = lerp(cBottom, cTop, czf_fbm2(q * 0.1) * 0.8);
-        c += cAccent * arms * arms * exp(-r * 0.22) * 0.30;
-        c *= smoothstep(0.2, 1.6, r) * 0.6 + 0.4;
-        c += czf_v3(1.0) * czf_bd_stars(q * 1.2 + float2(arms, 0.0), 0.09, 0.07) * 0.5;
+        float pull = 3.0 / (1.0 + r * r * 0.18) * (1.0 - smoothstep(6.5, 10.0, r));
+        float2 gq = q + dv * (pull / max(r, 0.3));
+        float2 gg = abs(frac(gq * 0.55) - 0.5);
+        float grid = 1.0 - smoothstep(0.0, 0.035, min(gg.x, gg.y));
+        c += cFog * grid * (0.16 + 0.30 * saturate(pull));
+        c += cAccent * arms * arms * exp(-r * 0.20) * 0.45;
+        float ring = czf_glow(r - 1.15, 0.16) * (0.65 + 0.35 * sin(a * 3.0 - t * 0.8));
+        c += (cAccent * 0.8 + cFog * 0.4) * ring * 0.55;
+        c *= smoothstep(0.35, 1.05, r) * 0.85 + 0.15;
+        c += czf_v3(1.0) * czf_bd_stars(q * 1.2 + float2(arms, 0.0), 0.07, 0.07) * 0.45;
     }
-    else if (style == 10)       // Dream Wonderland: pastel dusk, soft clouds, moons and stars
+    else if (style == 10)       // Dream Wonderland: ribbons of dusk light, scalloped cloud banks, crescent moons, twinkling stars
     {
-        float cl = smoothstep(0.4, 0.8, czf_fbm3(q * 0.18 + float2(t * 0.015, 0.0)));
-        c = lerp(base, cFog, cl * 0.55);
-        c = lerp(c, cGround, smoothstep(0.6, 0.85, czf_fbm2(q2 * 0.13 + 8.0)) * 0.5);
+        float rib = sin(q.x * 0.55 + sin(q.y * 0.16) * 2.2 + czf_fbm2(q * 0.12) * 3.0 + t * 0.05);
+        c = lerp(base, lerp(cFog, cAccent, 0.35), smoothstep(0.2, 0.95, rib) * 0.35);
+        c = lerp(c, cGround, smoothstep(0.2, 0.95, -rib) * 0.45);
+        // cloud banks reaching in from alternate walls (near layer)
+        float bankY = czf_mod(q2.y, 11.0) - 5.5;
+        float bankId = floor(q2.y / 11.0);
+        float side = step(0.5, czf_hash11(bankId * 3.1 + 1.0)) * 2.0 - 1.0;
+        float u = 4.5 - side * p.x;
+        float ext = 3.2 + 2.0 * czf_hash11(bankId * 5.7);
+        float prof = (1.0 - u / ext) * 1.3 + 0.32 * abs(sin(u * 2.6 + bankId * 1.7)) - 0.3;
+        float cloud = smoothstep(0.0, 0.12, prof - abs(bankY));
+        // a crescent moon now and then (far layer)
+        float2 mh = czf_hash22(float2(floor(q.y / 19.0), 4.0));
+        float2 mp = float2(p.x - (mh.x - 0.5) * 5.0, czf_mod(q.y, 19.0) - 9.5);
+        float mr = 0.8 + mh.y * 0.5;
+        float disc = 1.0 - smoothstep(mr - 0.04, mr, length(mp));
+        float bite = 1.0 - smoothstep(mr * 0.85 - 0.04, mr * 0.85, length(mp - float2(mr * 0.42, mr * 0.18)));
+        c = lerp(c, lerp(cAccent, czf_v3(1.0), 0.35), disc * (1.0 - bite) * 0.55);
+        c += cAccent * czf_glow(length(mp), mr * 1.9) * 0.10;
         float tw = 0.6 + 0.4 * sin(t * 2.0 + czf_hash21(floor(q * 1.1)) * CZF_TAU);
         c += cAccent * czf_bd_stars(q * 1.1, 0.10, 0.10) * tw * 0.6;
+        c = lerp(c, lerp(cFog * 0.85, lerp(cFog, cAccent, 0.45), saturate(0.5 + bankY * 0.6)), cloud * 0.7);
     }
     else if (style == 11)       // Nightmare Citadel: great dark flagstones, violet seams, drifting embers
     {

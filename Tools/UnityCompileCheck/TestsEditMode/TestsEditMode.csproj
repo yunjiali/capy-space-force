@@ -8,6 +8,7 @@
     <ProjectReference Include="../../SimTests/Sim/CapybaraZenForce.Sim.csproj" />
     <ProjectReference Include="../Game/Game.csproj" />
     <ProjectReference Include="../Editor/Editor.csproj" />
+    <ProjectReference Include="../Unity.InputSystem/Unity.InputSystem.csproj" />
     <ProjectReference Include="../UnityEngine.TestRunner/UnityEngine.TestRunner.csproj" />
     <Reference Include="$(UnityRef)/Resources/PackageManager/BuiltInPackages/com.unity.ext.nunit/net40/unity-custom/nunit.framework.dll" Private="false" />
   </ItemGroup>

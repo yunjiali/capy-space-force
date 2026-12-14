@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CapybaraZenForce.Game.Urp: the URP post-processing backend, compiled against UrpStubs (not the real pipeline). -->
+  <PropertyGroup>
+    <AssemblyName>CapybaraZenForce.Game.Urp</AssemblyName>
+    <UnityEditorRefs>false</UnityEditorRefs>
+    <DefineConstants>$(UnityDefinesCommon)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/_CapybaraZenForce/Scripts/GameUrp/**/*.cs" LinkBase="GameUrp" />
+    <ProjectReference Include="../GamePlayer/GamePlayer.csproj" />
+    <ProjectReference Include="../UrpStubs/UrpStubs.csproj" />
+  </ItemGroup>
+</Project>

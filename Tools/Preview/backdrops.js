@@ -1,6 +1,6 @@
 // Renders the twelve procedural world backdrops (Resources/Shaders/CzfBackdrop.hlsl) side by side.
-// Preview harness output, NOT Unity output. Palettes come from the content database via Tools/Bake when
-// available (out/worlds.json); otherwise a neutral placeholder palette is used and the sheet says so.
+// Preview harness output, NOT Unity output. Palettes come from the content database (the balance tool's
+// catalogue, out/catalogue.json) when available; otherwise a neutral placeholder palette is used and the sheet says so.
 const fs = require('fs');
 const path = require('path');
 const { fragment } = require('./glsl');
@@ -11,8 +11,9 @@ uniform int uStyle; uniform float uT, uScroll, uBright; uniform vec3 uTop, uBott
 in vec2 vLocal; out vec4 o;
 void main() { o = vec4(czf_backdrop(uStyle, vLocal, uScroll, uT, uTop, uBottom, uGround, uAccent, uFog, 2.0) * uBright, 1.0); }`);
 const hex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255].map(c => Math.pow(c, 2.2));
-const worldsFile = path.join(__dirname, 'out', 'worlds.json');
-const worlds = fs.existsSync(worldsFile) ? JSON.parse(fs.readFileSync(worldsFile, 'utf8')) : null;
+// out/catalogue.json:  dotnet run --project Tools/SimTests/Balance -c Release -- catalogue > Tools/Preview/out/catalogue.json
+const worldsFile = path.join(__dirname, 'out', 'catalogue.json');
+const worlds = fs.existsSync(worldsFile) ? JSON.parse(fs.readFileSync(worldsFile, 'utf8')).worlds : null;
 (async () => {
   await withPage(async page => {
     const quads = [];

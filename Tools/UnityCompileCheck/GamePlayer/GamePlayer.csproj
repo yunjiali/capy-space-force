@@ -9,5 +9,6 @@
     <Compile Include="../../../Assets/_CapybaraZenForce/Scripts/Game/**/*.cs" LinkBase="Game" />
     <ProjectReference Include="../../SimTests/Sim/CapybaraZenForce.Sim.csproj" />
     <ProjectReference Include="../Unity.InputSystem/Unity.InputSystem.csproj" />
+    <ProjectReference Include="../UnityEngine.UI/UnityEngine.UI.csproj" />
   </ItemGroup>
 </Project>

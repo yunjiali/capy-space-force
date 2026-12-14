@@ -12,6 +12,7 @@ namespace CapybaraZenForce.Tools
     ///
     ///   czf-balance world &lt;worldId|all&gt; [aircraft=orange_fighter] [skill=0.8] [seeds=3] [difficulty=all]
     ///   czf-balance validate
+    ///   czf-balance catalogue          (the content database as JSON, for the manifest tools)
     ///   czf-balance stress [bullets=3000] [enemies=120] [seconds=20]
     /// </summary>
     internal static class Program
@@ -30,6 +31,7 @@ namespace CapybaraZenForce.Tools
             switch (cmd)
             {
                 case "validate": return Validate();
+                case "catalogue": return Catalogue.Run();
                 case "world": return World(pos.Count > 0 ? pos[0] : "all", opt);
                 case "stress": return Stress(opt);
                 case "dps": return Dps(opt);

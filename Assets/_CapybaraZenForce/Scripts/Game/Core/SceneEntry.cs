@@ -21,6 +21,10 @@ namespace CapybaraZenForce.Game
     public sealed class SceneEntry : MonoBehaviour
     {
         public EntryMode mode = EntryMode.Boot;
+        [Tooltip("Gameplay scenes only: the world to start when the scene is played directly (ignored when a menu chose the mission).")]
+        public string worldId = "";
+        [Tooltip("Gameplay scenes only: difficulty for direct play (0 Easy, 1 Medium, 2 Hard, 3 Impossible).")]
+        [Range(0, 3)] public int difficulty = 1;
 
         private void Awake()
         {
