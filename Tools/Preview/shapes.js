@@ -41,8 +41,11 @@ function zones(live, warn, progress) {
   const q = [];
   for (let k = 0; k < 32; k++) {
     const col = k % 8, row = Math.floor(k / 8), x = -7.0 + col * 2.0, y = 3.3 - row * 2.2;
-    const rect = [1, 6, 7, 10, 25].includes(k);
-    const size = rect ? [0, 1.6, 0.5, 0] : [0.8, 0, 0, k === 13 ? 4 : (k === 14 || k === 17 ? 3 : 0)];
+    // size = (Radius, Width, Height, Param) exactly as the simulation's Zone carries them
+    const rect = [1, 3, 4, 6, 7, 10, 25].includes(k);
+    let size = rect ? [0, 1.6, 0.5, k === 3 ? 0.6 : 0] : [0.8, 0, 0, 0];
+    if (k === 13) size = [0.85, 0.16, 0.18, 3];      // rotating barrier: arms from 0.18 to 0.85, 0.16 thick
+    if (k === 14) size = [0.7, 0.22, 0.32, 3];       // shockwave: band 0.22 thick, three gaps of half-angle 0.32
     q.push({ q: sq(x, y, 1.0, 0), u: { uMode: 5, uKind: k, uSize: size, uT: 2.4, uWarn: warn, uLive: live, uProgress: progress, uCol: [[0.4, 0.8, 1.0], [0.4, 1.0, 0.5], [0.3, 0.7, 1.0], [0.6, 0.9, 1.0], [1.0, 0.6, 0.8], [0.7, 0.3, 1.0], [0.7, 0.3, 1.0], [1, 1, 1], [0.4, 0.9, 0.3], [1.0, 0.5, 0.1], [0.5, 0.8, 1.0], [0.5, 0.9, 1.0], [1.0, 0.85, 0.3], [0.5, 0.8, 1.0]][Math.max(0, k - 18)].concat(1), uSeed: k * 1.7 } });
   }
   return q;

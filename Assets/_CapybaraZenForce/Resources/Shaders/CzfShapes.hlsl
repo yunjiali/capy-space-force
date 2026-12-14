@@ -239,15 +239,47 @@ float4 czf_zone_warning(float d, float2 p, float t, float warn, float3 col)
     return float4(c, inside * 0.10 * warn);
 }
 
+// Signed distance to the DAMAGING shape of a zone — this mirrors ZoneSystem.Contains in the simulation exactly,
+// so what is drawn is what hurts. size = (Radius, Width, Height, Param) straight from the simulation's Zone.
+float czf_zone_sd(int kind, float2 p, float4 size)
+{
+    float r = length(p);
+    if (kind == 1 || kind == 3 || kind == 4 || kind == 6 || kind == 7 || kind == 10 || kind == 25)
+        return czf_sd_box(p, float2(max(size.y, 0.001) * 0.5, max(size.z, 0.001) * 0.5));
+    if (kind == 13)
+    {
+        // rotating barrier: Param arms reaching from Height to Radius, Width thick
+        float arms = max(1.0, floor(size.w + 0.5));
+        float best = 1000.0;
+        for (int k = 0; k < 8; k++)
+        {
+            if (float(k) >= arms) break;
+            float a = float(k) * CZF_TAU / arms;
+            float2 dir = float2(cos(a), sin(a));
+            best = min(best, czf_sd_segment(p, dir * size.z, dir * size.x));
+        }
+        return best - size.y * 0.5;
+    }
+    if (kind == 14)
+    {
+        // shockwave: a band Width thick at Radius, with Param safe gaps of half-angle Height centred on k * tau / Param
+        float band = abs(r - size.x) - size.y * 0.5;
+        float gaps = floor(size.w + 0.5);
+        if (gaps < 0.5) return band;
+        float stepA = CZF_TAU / gaps;
+        float a = atan2(p.y, p.x);
+        float rel = abs(a - floor(a / stepA + 0.5) * stepA);
+        return max(band, (size.z - rel) * max(r, 0.05));      // inside a gap → positive (safe)
+    }
+    return r - max(size.x, 0.001);
+}
+
 float4 czf_zone(int kind, float2 p, float4 size, float t, float warn, float live, float progress, float3 col, float seed)
 {
     float r = length(p);
     float a = atan2(p.y, p.x);
     float radius = max(size.x, 0.001);
-    float dCircle = r - radius;
-    float dRect = czf_sd_box(p, float2(max(size.y, 0.001) * 0.5, max(size.z, 0.001) * 0.5));
-    bool rect = size.y > 0.001 && size.z > 0.001;
-    float d = rect ? dRect : dCircle;
+    float d = czf_zone_sd(kind, p, size);
     float fadeOut = 1.0 - smoothstep(0.85, 1.0, progress);
     float fadeIn = smoothstep(0.0, 0.06, progress);
     float env = fadeIn * fadeOut;
@@ -289,7 +321,8 @@ float4 czf_zone(int kind, float2 p, float4 size, float t, float warn, float live
         if (kind == 3 || kind == 4)   // current / wind gust: chevrons drifting along +x (the push direction)
         {
             float3 c0 = kind == 3 ? float3(0.25, 0.75, 1.0) : float3(0.85, 0.95, 1.0);
-            float chev = frac((p.x - abs(p.y) * 0.6) * 0.9 - t * 1.6);
+            float2 pc = czf_rot(p, -size.w);
+            float chev = frac((pc.x - abs(pc.y) * 0.6) * 0.9 - t * 1.6);
             float streak = smoothstep(0.0, 0.12, chev) * (1.0 - smoothstep(0.12, 0.38, chev));
             return float4(c0 * (streak * 0.7 + czf_glow(d, 0.04) * 0.6) * inside * env + c0 * czf_glow(d, 0.04) * 0.4 * env, inside * 0.10 * env);
         }
@@ -332,24 +365,30 @@ float4 czf_zone(int kind, float2 p, float4 size, float t, float warn, float live
             float3 c = lerp(float3(0.45, 0.25, 0.95), float3(1.0, 0.65, 0.95), sw) * inside * (0.4 + 0.6 * r / radius) + float3(1.0, 0.9, 1.0) * czf_glow(d, 0.05);
             return float4(c * env, inside * 0.3 * env);
         }
-        if (kind == 13)         // rotating barrier: arms of light (param = arm count); p already rotates with the zone
+        if (kind == 13)         // rotating barrier: arms of light; the quad already rotates with the zone
         {
-            float arms = max(1.0, size.w);
-            float sector = abs(czf_mod(a, CZF_TAU / arms) - CZF_PI / arms) * r;
-            float arm = (1.0 - smoothstep(0.10, 0.20, sector)) * (1.0 - smoothstep(radius - 0.05, radius, r));
-            float3 c = lerp(float3(1.0, 0.25, 0.35), float3(1.0, 1.0, 1.0), 1.0 - smoothstep(0.0, 0.10, sector)) * arm * 1.4;
-            float hub = czf_glow(r, 0.18);
-            return float4((c + float3(1.0, 0.6, 0.6) * hub) * env, saturate(arm * 0.9 + hub * 0.6) * env);
+            float arm = inside;
+            float hot = 1.0 - smoothstep(-size.y * 0.5, -size.y * 0.1, d);
+            float3 c = lerp(float3(1.0, 0.22, 0.32), float3(1.0, 1.0, 1.0), hot) * arm * 1.4;
+            float hub = czf_glow(r, 0.16);
+            float outline = (1.0 - smoothstep(0.05, 0.11, d)) * (1.0 - arm);
+            return float4((c + float3(1.0, 0.6, 0.6) * hub) * env, saturate(arm + outline * 0.9 + hub * 0.5) * env);
         }
-        if (kind == 14 || kind == 17)   // shockwave / dark pulse: an expanding ring with safe gaps (param = gap count)
+        if (kind == 14)         // shockwave: an expanding band with safe gaps
         {
-            float ringR = radius * progress;
-            float band = 1.0 - smoothstep(0.10, 0.22, abs(r - ringR));
-            float gaps = size.w;
-            float open = gaps < 0.5 ? 0.0 : 1.0 - smoothstep(0.30, 0.36, abs(czf_mod(a + seed, CZF_TAU / max(gaps, 1.0)) - CZF_PI / max(gaps, 1.0)) / (CZF_PI / max(gaps, 1.0)) * 2.0);
-            float3 c0 = kind == 14 ? float3(1.0, 0.5, 0.15) : float3(0.6, 0.2, 0.9);
-            float3 c = lerp(c0, float3(1.0, 1.0, 1.0), 1.0 - smoothstep(0.0, 0.10, abs(r - ringR))) * band * (1.0 - open) * 1.4;
-            return float4(c * fadeOut, band * (1.0 - open) * 0.85 * fadeOut);
+            float band = inside;
+            float hot = 1.0 - smoothstep(-size.y * 0.5, -size.y * 0.15, d);
+            float outline = (1.0 - smoothstep(0.05, 0.11, d)) * (1.0 - band);
+            float3 c = lerp(float3(1.0, 0.45, 0.12), float3(1.0, 1.0, 1.0), hot) * band * 1.4;
+            return float4(c * fadeOut, saturate(band + outline * 0.9) * fadeOut);
+        }
+        if (kind == 17)         // dark pulse: a throbbing violet disc with a bright, dark-edged rim
+        {
+            float throb = 0.75 + 0.25 * sin(t * 10.0 - r * 6.0);
+            float rimD = czf_glow(d + 0.06, 0.06);
+            float outline = (1.0 - smoothstep(0.05, 0.11, d)) * (1.0 - inside);
+            float3 c = float3(0.45, 0.12, 0.85) * inside * throb + float3(1.0, 0.75, 1.0) * rimD * 1.2;
+            return float4(c * env, saturate(inside * 0.8 + outline * 0.9) * env);
         }
         if (kind == 15)         // asteroid: drawn by a model; the zone only shows its danger ring
         {
@@ -375,7 +414,7 @@ float4 czf_zone(int kind, float2 p, float4 size, float t, float warn, float live
         float3 c = col * (wall * 1.2 + inside * 0.10) + float3(1.0, 1.0, 1.0) * glint * 0.5 * inside;
         return float4(c * env * pulse, inside * 0.06 * env);
     }
-    if (kind == 19 || kind == 30)   // sanctuary / healing rain: gentle rising motes
+    if (kind == 19 || kind == 29)   // sanctuary / healing rain: gentle rising motes
     {
         float petals = 0.5 + 0.5 * cos(a * 8.0 + t * 0.8);
         float ringA = czf_glow(r - radius * (0.86 + 0.06 * petals), 0.035);
