@@ -131,8 +131,12 @@ jobs:
           BUILD_RESULT: ${{ needs.build.result }}
         run: |
           job=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[] | select(.name == "Build and deploy") | .id' | head -n 1)
-          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > full.log || true
-          sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' full.log > log.txt
+          # curl, not "gh api": the latter refuses to print a response that contains colour codes.
+          curl -sSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" -o full.log || true
+          touch full.log
+          sed -E -e 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' -e 's/\x1b\[[0-9;]*[A-Za-z]//g' full.log > log.txt
+          echo "Fetched $(wc -l < log.txt) lines of the build job log."
           {
             echo "Build job result: $BUILD_RESULT"
             echo
