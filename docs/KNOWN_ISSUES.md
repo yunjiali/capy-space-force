@@ -109,8 +109,10 @@ Until someone opens it in Unity 6000.3.28f1, all of the following are unknown:
 3. Nintendo Switch support is an entry point and an abstraction, nothing more; it needs official
    developer access.
 4. iOS requires a Mac with Xcode; nothing has been tried.
-5. **Browser (WebGL) test build: written, never built.** It is not a target of the specification.
-   Unverified assumptions, each of which may need a fix once a build exists:
+5. **Browser (WebGL) test build: built and published, never played.** It is not a target of the
+   specification. GitHub Actions run 49305719332 (2026-12-14) built it with Unity 6000.3.28f1
+   (0 errors, 16.7 MB) and published it; nobody has yet opened the page, so whether it starts is
+   unknown. Unverified assumptions, each of which may need a fix:
    - music is queued as half-second clips with `AudioSource.PlayScheduled`; clicks at the joins,
      drift or silence are all possible until someone has listened to it in a browser, and changes
      of intensity arrive about a second late;
@@ -119,7 +121,9 @@ Until someone opens it in Unity 6000.3.28f1, all of the following are unknown:
      is lost when site data is cleared;
    - Unity's default page template is used: a fixed 1280 × 720 canvas on desktop browsers, a
      full-window canvas on phones;
-   - the custom shaders have never been compiled for WebGL 2, and phone browsers are untested.
+   - the custom shaders compiled for WebGL 2 with warnings only (`pow` of a possibly negative value
+     at `CzfBeam.hlsl` line 172; a possibly uninitialised `czf_zone` at `CzfShapes.hlsl` line 405;
+     integer divides) but have not been seen rendering; phone browsers are untested.
    Unity's manual pages for the Web platform could not be read from the build container, so these
    choices rest on general knowledge of the platform rather than on the current documentation.
 

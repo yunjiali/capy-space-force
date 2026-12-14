@@ -137,8 +137,8 @@ in a private assembly that implements `IPlatformServices`, outside this public c
 ### Browser test build (WebGL) and Netlify
 
 Not a release target: a browser build exists so that the game can be play-tested from a link. It
-was added at the owner's request on 2026-12-14. **No browser build has been made yet**; everything
-in this section is written and compile-checked only.
+was added at the owner's request on 2026-12-14. The first build was made and published by the workflow below on
+2026-12-14 (run 49305719332); it has not been played yet.
 
 - `BuildWebGL` (menu: *Build > WebGL (browser test build)*) writes a folder with `index.html`.
   `BuildWebGLWithContent` is the batch entry point: it runs *Build Game Content* first, reports

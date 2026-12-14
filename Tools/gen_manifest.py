@@ -84,7 +84,7 @@ SYSTEMS = [
     ('build_android', 'Android build', 'Not started', 'none', 'Entry point written; no build attempted'),
     ('build_ios', 'iOS build', 'Not started', 'none', 'Entry point written; needs macOS + Xcode; no build attempted'),
     ('build_switch', 'Nintendo Switch build', 'Not started', 'none', 'Needs official Nintendo developer access; no build attempted'),
-    ('build_webgl', 'Browser (WebGL) test build and Netlify workflow', 'Not started', 'none', 'Not a release target. Entry point, runtime differences and CI workflow written; needs the owner\'s Unity licence as a repository secret; no build attempted'),
+    ('build_webgl', 'Browser (WebGL) test build and Netlify workflow', 'Compiled', 'Unity Editor 6000.3.28f1 in GitHub Actions (run 49305719332)', 'Not a release target. Built by a real Editor and published to Netlify on 2026-12-14; the page has not been opened or played by anyone yet'),
 ]
 
 REQUIRED = {'aircraft': 12, 'worlds': 12, 'bosses': 24, 'primaryWeapons': 12, 'secondaryWeapons': 8, 'premiumBeams': 8,

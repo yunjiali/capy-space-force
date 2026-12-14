@@ -186,10 +186,16 @@ What has really happened in GitHub Actions so far (2026-12-14):
   (`gh api repos/<owner>/<repo>/actions/jobs/<job id>/logs`), so the digest is a convenience, not
   the only way in.
 
-Waiting on the owner: the repository secrets `UNITY_LICENSE` (or `UNITY_SERIAL`), `UNITY_EMAIL`,
-`UNITY_PASSWORD` and `NETLIFY_AUTH_TOKEN`. Once they exist, every push runs the build; the first
-runs are expected to fail on import errors, which is the same work as step 1 of section 7, done
-through the *Unity log digest* check run instead of a local Editor.
+- The owner stored the four secrets in a GitHub environment, `UNITY_CONFIG`; the build job names it
+  (`e4bd0d8`).
+- **Run 49305719332 (commit `e4bd0d8`) succeeded.** This was the first time a real Unity Editor
+  (6000.3.28f1) imported the project. From its log: *Build Game Content: 436 asset(s) created,
+  0 updated, 0 problem(s)*; no C# compiler errors; *WebGL build Succeeded: 0 error(s), 8 warning(s),
+  16.7 MB, 688 s*; Netlify reported *Deploy is live* at https://capy-space-force.netlify.app.
+  The 8 warnings are shader warnings in `CZF/Beam` and `CZF/Shapes` (see KNOWN_ISSUES D.5).
+- **Not verified:** nobody has opened the page. Whether the game starts, renders, sounds or saves
+  in a browser is unknown; Netlify cannot be reached from the agent's container. No Unity test has
+  been run; the workflow only builds.
 
 ## 8. Next step for whoever continues
 
