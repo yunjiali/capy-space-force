@@ -520,8 +520,8 @@ float4 czf_beam_prism(CzfBeamIn b, float3 cCore, float3 cBody, float3 cEdge)
         float2 h = czf_hash22(id + float2(b.seed, 4.0));
         float2 o = f - (h - 0.5) * cell * 0.6;
         float tw = pow(0.5 + 0.5 * sin(b.t * (5.0 + h.x * 7.0) + h.y * CZF_TAU), 3.0);
-        float cross = max(czf_glow(o.x, 0.035 * w * 2.0) * czf_glow(o.y, 0.5 * w * 2.0), czf_glow(o.y, 0.035 * w * 2.0) * czf_glow(o.x, 0.5 * w * 2.0));
-        glint = cross * tw * czf_band(abs(b.p.y) / w, 2.6, 0.6);
+        float crossGlint = max(czf_glow(o.x, 0.035 * w * 2.0) * czf_glow(o.y, 0.5 * w * 2.0), czf_glow(o.y, 0.035 * w * 2.0) * czf_glow(o.x, 0.5 * w * 2.0));
+        glint = crossGlint * tw * czf_band(abs(b.p.y) / w, 2.6, 0.6);
     }
     col += lerp(float3(1.0, 1.0, 1.0), rainbow, 0.35) * glint * 2.0;
     if (b.evolved > 0.5)

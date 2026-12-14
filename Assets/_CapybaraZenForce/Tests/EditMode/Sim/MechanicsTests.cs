@@ -115,5 +115,34 @@ namespace CapybaraZenForce.Tests
             Run(sim, 40);
             Assert.AreEqual(hp - 1, p.Hp, "the barrier is solid once the telegraph ends");
         }
-    }
+    
+        [Test]
+        public void ClearingHostileZones_WhileZonesAreStepping_IsSafe()
+        {
+            // A friendly zone can land the killing blow on a boss; the defeat clears hostile zones from inside
+            // ZoneSystem.Step. That used to remove list entries under the loop and throw.
+            var sim = new GameSim(new SimConfig { Mode = GameMode.Sandbox, Seed = 5 });
+            for (int i = 0; i < 6; i++) sim.Zones.Spawn(ZoneKind.LavaEruption, -3f + i, 2f, 0.6f, 5f, 5f);
+            Zone friendly = sim.Zones.Spawn(ZoneKind.BurnGround, 0f, 4f, 1f, 0f, 5f, 1f, 0);
+            sim.Zones.Spawn(ZoneKind.FireBarrier, 2f, 5f, 0.6f, 5f, 5f);
+            var inputs = new InputFrame[1];
+            sim.Step(inputs);
+            int hostileBefore = 0;
+            foreach (Zone z in sim.Zones.Items) if (z.Hostile && !z.Dead) hostileBefore++;
+            Assert.AreEqual(7, hostileBefore);
+
+            // Reproduce the re-entrant call directly: clearing during a step must only mark, never remove.
+            var stepping = typeof(ZoneSystem).GetField("_stepping", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            stepping.SetValue(sim.Zones, true);
+            int count = sim.Zones.Items.Count;
+            sim.Zones.ClearHostile();
+            Assert.AreEqual(count, sim.Zones.Items.Count, "no entry may be removed while the list is being walked");
+            stepping.SetValue(sim.Zones, false);
+            Assert.AreEqual(0, sim.Zones.CountOf(ZoneKind.LavaEruption));
+            Assert.IsFalse(friendly.Dead);
+
+            Assert.DoesNotThrow(() => { for (int i = 0; i < 5; i++) sim.Step(inputs); });
+            foreach (Zone z in sim.Zones.Items) Assert.IsFalse(z.Hostile, "dead hostile zones are swept by the next step");
+        }
+}
 }

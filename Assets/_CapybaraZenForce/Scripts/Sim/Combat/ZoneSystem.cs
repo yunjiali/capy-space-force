@@ -71,14 +71,20 @@ namespace CapybaraZenForce.Sim
             return z;
         }
 
+        // True while Step is walking Items. A zone can end a boss fight (its damage lands the last blow), and the
+        // boss's defeat clears every hostile zone: while stepping, clears only mark zones dead and Step removes them.
+        private bool _stepping;
+
         public void Clear()
         {
+            if (_stepping) { for (int i = 0; i < Items.Count; i++) Items[i].Dead = true; return; }
             for (int i = 0; i < Items.Count; i++) _pool.Push(Items[i]);
             Items.Clear();
         }
 
         public void ClearHostile()
         {
+            if (_stepping) { for (int i = 0; i < Items.Count; i++) if (Items[i].Hostile) Items[i].Dead = true; return; }
             for (int i = Items.Count - 1; i >= 0; i--) if (Items[i].Hostile) { _pool.Push(Items[i]); Items.RemoveAt(i); }
         }
 
@@ -93,8 +99,10 @@ namespace CapybaraZenForce.Sim
 
         public void Step(GameSim sim, float dt)
         {
+            _stepping = true;
             for (int i = Items.Count - 1; i >= 0; i--)
             {
+                if (i >= Items.Count) continue;
                 Zone z = Items[i];
                 z.Age += dt;
                 if (z.FollowEnemyId != 0)
@@ -118,6 +126,7 @@ namespace CapybaraZenForce.Sim
                     Items.RemoveAt(Items.Count - 1);
                 }
             }
+            _stepping = false;
         }
 
         // ---- geometry helpers -------------------------------------------------------------------
