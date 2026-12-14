@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    czf-bake: writes generated content to disk for inspection outside Unity.
+      Usage is described in Tools/Preview/render_models.js (run the tool with the arguments: models [outDir]).
+    "models" bakes every procedural model in ModelLibrary to a compact binary file plus index.json,
+    which Tools/Preview/render_models.js turns into contact-sheet PNGs.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>czf-bake</AssemblyName>
+    <RootNamespace>CapybaraZenForce.Tools</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Tools/Bake/AudioBake is a separate project. -->
+    <Compile Remove="AudioBake/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SimTests/Sim/CapybaraZenForce.Sim.csproj" />
+  </ItemGroup>
+</Project>

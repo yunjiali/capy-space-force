@@ -81,5 +81,32 @@ namespace CapybaraZenForce.Tools
             Console.WriteLine(MiniJson.Serialize(root, true));
             return 0;
         }
+
+        /// <summary>Every identifier the synthesiser can render, and what each world's music request resolves to.</summary>
+        public static int Sounds()
+        {
+            var root = new Dictionary<string, object>();
+            var sfx = new List<object>();
+            foreach (string id in CapybaraZenForce.Sim.AudioSynth.SfxLibrary.Ids) sfx.Add(id);
+            root["sfx"] = sfx;
+            var music = new List<object>();
+            foreach (string id in CapybaraZenForce.Sim.AudioSynth.MusicEngine.TrackIds) music.Add(id);
+            root["music"] = music;
+            var beams = new List<object>();
+            foreach (WeaponDef w in Content.Weapons) if (!string.IsNullOrEmpty(w.BeamId)) beams.Add(w.BeamId);
+            beams.Add("zen_nova");
+            root["beams"] = beams;
+            root["beamParts"] = new List<object> { "charge", "loop", "end" };
+            var worlds = new List<object>();
+            foreach (WorldDef w in Content.Worlds)
+                worlds.Add(new Dictionary<string, object>
+                {
+                    ["id"] = w.Id, ["music"] = w.MusicId ?? "",
+                    ["resolved"] = CapybaraZenForce.Sim.AudioSynth.MusicEngine.ResolveTrackId(w.MusicId)
+                });
+            root["worlds"] = worlds;
+            Console.WriteLine(MiniJson.Serialize(root, true));
+            return 0;
+        }
     }
 }

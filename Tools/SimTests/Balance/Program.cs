@@ -13,7 +13,10 @@ namespace CapybaraZenForce.Tools
     ///   czf-balance world &lt;worldId|all&gt; [aircraft=orange_fighter] [skill=0.8] [seeds=3] [difficulty=all]
     ///   czf-balance validate
     ///   czf-balance catalogue          (the content database as JSON, for the manifest tools)
+    ///   czf-balance sounds             (every sound and music identifier as JSON, for Tools/check_sound_ids.py)
     ///   czf-balance stress [bullets=3000] [enemies=120] [seconds=20]
+    ///   czf-balance dps [aircraft=orange_fighter] [seconds=20] [y=3.5]     (every weapon at four upgrade stages)
+    ///   czf-balance dps each=&lt;weaponId&gt;                                    (one weapon, one upgrade at a time)
     /// </summary>
     internal static class Program
     {
@@ -32,6 +35,7 @@ namespace CapybaraZenForce.Tools
             {
                 case "validate": return Validate();
                 case "catalogue": return Catalogue.Run();
+                case "sounds": return Catalogue.Sounds();
                 case "world": return World(pos.Count > 0 ? pos[0] : "all", opt);
                 case "stress": return Stress(opt);
                 case "dps": return Dps(opt);
@@ -136,6 +140,8 @@ namespace CapybaraZenForce.Tools
         /// row of five. The secondary column measures each secondary alone (primary held silent).
         /// </summary>
         private static float TargetY = 3.5f;
+        private static UpgradeDef Only;         // dps each=<weapon>: the single upgrade being measured
+        private static int OnlyStacks;
 
         private static int Dps(Dictionary<string, string> opt)
         {
@@ -143,6 +149,26 @@ namespace CapybaraZenForce.Tools
             Console.WriteLine("# dummies at y=" + TargetY.ToString("0.0") + " (the aircraft idles at y=-5.0)");
             float seconds = float.Parse(Opt(opt, "seconds", "20"), CultureInfo.InvariantCulture);
             string aircraftOpt = Opt(opt, "aircraft", "orange_fighter");
+            string each = Opt(opt, "each", null);
+            if (each != null)
+            {
+                // One weapon, one upgrade at a time: shows which card helps and which one hurts.
+                WeaponDef one = Content.Weapon(each);
+                bool prim = one.Slot == WeaponSlot.Primary;
+                Console.WriteLine("upgrade,stacks,dps_1t,dps_5t");
+                Console.WriteLine("(none),0," + MeasureDps(aircraftOpt, one, 0, 1, seconds, prim).ToString("0") + "," + MeasureDps(aircraftOpt, one, 0, 5, seconds, prim).ToString("0"));
+                foreach (UpgradeDef u in Content.Upgrades)
+                {
+                    if (u.WeaponId != one.Id || u.Category == UpgradeCategory.NewSecondary) continue;
+                    for (int n = 1; n <= u.MaxStacks; n++)
+                    {
+                        Only = u; OnlyStacks = n;
+                        Console.WriteLine(u.Id + "," + n + "," + MeasureDps(aircraftOpt, one, 0, 1, seconds, prim).ToString("0") + "," + MeasureDps(aircraftOpt, one, 0, 5, seconds, prim).ToString("0"));
+                    }
+                }
+                Only = null;
+                return 0;
+            }
             Console.WriteLine("weapon,aircraft,base_1t,base_5t,upgraded_1t,upgraded_5t,evolved_1t,evolved_5t,maxed_1t,maxed_5t");
             foreach (WeaponDef w in Content.Weapons)
             {
@@ -196,6 +222,7 @@ namespace CapybaraZenForce.Tools
                     for (int i = 0; i < n; i++) UpgradeSystem.Apply(sim, p, u);
                 }
             }
+            if (Only != null) for (int i = 0; i < OnlyStacks; i++) UpgradeSystem.Apply(sim, p, Only);
             InputFrame[] inputs = new InputFrame[2];
             inputs[0].fire = primary;
             int warm = (int)(3f / Field.Dt), frames = (int)(seconds / Field.Dt);

@@ -1,8 +1,15 @@
 {
   "name": "czf-preview",
+  "version": "1.0.0",
   "private": true,
-  "description": "Headless WebGL preview harness for CAPYBARA Space Force shader maths and procedural models. Not the game: Unity renders the game.",
+  "description": "Headless Chromium preview harness for CAPYBARA Space Force shader maths and procedural models. Not the game: Unity renders the game.",
   "scripts": {
-    "beams": "node beams.js"
+    "beams": "node beams.js",
+    "shapes": "node shapes.js",
+    "backdrops": "node backdrops.js",
+    "models": "node render_models.js"
+  },
+  "dependencies": {
+    "three": "0.170.0"
   }
 }

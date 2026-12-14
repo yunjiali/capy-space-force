@@ -1,0 +1,220 @@
+<!doctype html>
+<!--
+  CAPYBARA Space Force — procedural model preview (look-dev harness only; this is not the game).
+  Loads meshes baked by Tools/Bake and draws contact sheets with a two-tone toon ramp, an
+  inverted-hull outline and emission, from the game's viewpoint. Driven by render_models.js.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>CZF model preview</title>
+<style>html, body { margin: 0; background: #1b2130; } canvas { display: block; }</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from '/three.module.js';
+
+THREE.ColorManagement.enabled = false;   // colours are authored in sRGB and passed straight through
+const SUPERSAMPLE = 2;
+const glCanvas = document.createElement('canvas');
+let renderer = null;
+function ensureRenderer(px) {
+  if (!renderer) {
+    renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true, alpha: false });
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;   // vertex colours are authored in sRGB; pass them straight through
+    renderer.autoClear = true;
+  }
+  renderer.setPixelRatio(1);
+  renderer.setSize(px, px, false);
+}
+
+const toonVertex = `
+  attribute vec4 vcol;
+  varying vec3 vN;
+  varying vec4 vC;
+  void main() {
+    vN = normalize(normalMatrix * normal);
+    vC = vcol;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }`;
+const toonFragment = `
+  precision highp float;
+  varying vec3 vN;
+  varying vec4 vC;
+  uniform vec3 uLight;
+  void main() {
+    vec3 n = normalize(vN);
+    float ndl = dot(n, uLight);
+    float lit = smoothstep(-0.02, 0.07, ndl);
+    vec3 base = vC.rgb;
+    vec3 shade = base * vec3(0.56, 0.54, 0.72);
+    vec3 col = mix(shade, base, lit);
+    col += smoothstep(0.86, 0.9, ndl) * 0.08;
+    float rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 3.0);
+    col += rim * 0.16 * lit;
+    vec3 glow = base * 1.12 + 0.1;
+    col = mix(col, glow, vC.a);
+    gl_FragColor = vec4(col, 1.0);
+  }`;
+const hullVertex = `
+  attribute vec4 vcol;
+  attribute vec3 onormal;
+  uniform float uWidth;
+  varying vec4 vC;
+  void main() {
+    vC = vcol;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position + onormal * uWidth, 1.0);
+  }`;
+const hullFragment = `
+  precision highp float;
+  varying vec4 vC;
+  void main() { gl_FragColor = vec4(vC.rgb * 0.2 + vec3(0.02, 0.015, 0.04), 1.0); }`;
+
+const toonMaterial = new THREE.ShaderMaterial({
+  vertexShader: toonVertex, fragmentShader: toonFragment, side: THREE.FrontSide,
+  uniforms: { uLight: { value: new THREE.Vector3(-0.42, 0.52, 0.74).normalize() } }
+});
+const hullMaterial = new THREE.ShaderMaterial({
+  vertexShader: hullVertex, fragmentShader: hullFragment, side: THREE.BackSide,
+  uniforms: { uWidth: { value: 0.01 } }
+});
+
+const cache = new Map();
+async function loadMesh(file) {
+  if (cache.has(file)) return cache.get(file);
+  const buf = await (await fetch('/data/' + file)).arrayBuffer();
+  const dv = new DataView(buf);
+  if (dv.getUint8(0) !== 67 || dv.getUint8(1) !== 90 || dv.getUint8(2) !== 70 || dv.getUint8(3) !== 77) throw new Error('bad mesh file ' + file);
+  const vc = dv.getUint32(4, true), ic = dv.getUint32(8, true);
+  let o = 12;
+  const pos = new Float32Array(buf.slice(o, o + vc * 12)); o += vc * 12;
+  const nrm = new Float32Array(buf.slice(o, o + vc * 12)); o += vc * 12;
+  const col = new Uint32Array(buf.slice(o, o + vc * 4)); o += vc * 4;
+  const idx = new Uint32Array(buf.slice(o, o + ic * 4));
+  const rgba = new Float32Array(vc * 4);
+  for (let i = 0; i < vc; i++) {
+    const c = col[i];
+    rgba[i * 4] = ((c >>> 16) & 255) / 255; rgba[i * 4 + 1] = ((c >>> 8) & 255) / 255; rgba[i * 4 + 2] = (c & 255) / 255; rgba[i * 4 + 3] = (c >>> 24) / 255;
+  }
+  // Outline normals: average the normals of coincident vertices so hard edges do not split the hull.
+  const acc = new Map(), onrm = new Float32Array(vc * 3);
+  const key = i => Math.round(pos[i * 3] * 2000) + ',' + Math.round(pos[i * 3 + 1] * 2000) + ',' + Math.round(pos[i * 3 + 2] * 2000);
+  for (let i = 0; i < vc; i++) {
+    const k = key(i); let a = acc.get(k);
+    if (!a) { a = [0, 0, 0]; acc.set(k, a); }
+    a[0] += nrm[i * 3]; a[1] += nrm[i * 3 + 1]; a[2] += nrm[i * 3 + 2];
+  }
+  for (let i = 0; i < vc; i++) {
+    const a = acc.get(key(i)); const l = Math.hypot(a[0], a[1], a[2]) || 1;
+    onrm[i * 3] = a[0] / l; onrm[i * 3 + 1] = a[1] / l; onrm[i * 3 + 2] = a[2] / l;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+  g.setAttribute('vcol', new THREE.BufferAttribute(rgba, 4));
+  g.setAttribute('onormal', new THREE.BufferAttribute(onrm, 3));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  cache.set(file, g);
+  return g;
+}
+
+const D2R = Math.PI / 180;
+// Camera directions (from the model towards the camera) and screen-up vectors for each view.
+function viewFor(name) {
+  switch (name) {
+    case 'top': return { dir: [0, 0, 1], up: [0, 1, 0], turn: 0 };
+    case 'game_enemy': return { dir: [0, -Math.sin(25 * D2R), Math.cos(25 * D2R)], up: [0, 1, 0], turn: 180 };
+    case 'hero': { const az = 32 * D2R, el = 22 * D2R; return { dir: [Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)], up: [0, 0, 1], turn: 0 }; }
+    case 'hero_back': { const az = 150 * D2R, el = 30 * D2R; return { dir: [Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)], up: [0, 0, 1], turn: 0 }; }
+    case 'side': return { dir: [1, 0, 0.12], up: [0, 0, 1], turn: 0 };
+    case 'game': default: return { dir: [0, -Math.sin(25 * D2R), Math.cos(25 * D2R)], up: [0, 1, 0], turn: 0 };
+  }
+}
+
+async function drawCell(ctx, x, y, cell, item, viewName) {
+  const px = cell * SUPERSAMPLE;
+  ensureRenderer(px);
+  const geometry = await loadMesh(item.file);
+  const view = viewFor(viewName || item.view);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x3c4a6e);
+  const group = new THREE.Group();
+  group.rotation.z = view.turn * D2R;
+  const mesh = new THREE.Mesh(geometry, toonMaterial), hull = new THREE.Mesh(geometry, hullMaterial);
+  group.add(hull); group.add(mesh);
+  scene.add(group);
+
+  const min = item.min, max = item.max;
+  const d = new THREE.Vector3(view.dir[0], view.dir[1], view.dir[2]).normalize();
+  const upv = new THREE.Vector3(view.up[0], view.up[1], view.up[2]);
+  const right = new THREE.Vector3().crossVectors(upv, d).normalize();
+  const upS = new THREE.Vector3().crossVectors(d, right).normalize();
+  // Frame the model from its bounding box as seen in this view (after the view's turn about Z).
+  let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  const ct = Math.cos(view.turn * D2R), st = Math.sin(view.turn * D2R);
+  for (let c = 0; c < 8; c++) {
+    const bx = (c & 1) ? max[0] : min[0], by = (c & 2) ? max[1] : min[1], bz = (c & 4) ? max[2] : min[2];
+    const p = new THREE.Vector3(bx * ct - by * st, bx * st + by * ct, bz);
+    const q = [p.dot(right), p.dot(upS), p.dot(d)];
+    for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k]); hi[k] = Math.max(hi[k], q[k]); }
+  }
+  const mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+  let target, half;
+  if (item.frame > 0 && !(viewName && viewName !== item.view)) {
+    // Fixed frame about the origin, so models on one sheet share a scale.
+    target = new THREE.Vector3(0, 0, (min[2] + max[2]) / 2);
+    half = item.frame;
+  } else {
+    target = new THREE.Vector3().addScaledVector(right, mid[0]).addScaledVector(upS, mid[1]).addScaledVector(d, mid[2]);
+    half = Math.max((hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2, 0.05) * 1.14;
+  }
+  hullMaterial.uniforms.uWidth.value = half * 0.016;
+  const cam = new THREE.OrthographicCamera(-half, half, half, -half, 0.01, 100);
+  cam.up.set(view.up[0], view.up[1], view.up[2]);
+  cam.position.copy(target).addScaledVector(d, 20);
+  cam.lookAt(target);
+  renderer.render(scene, cam);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(glCanvas, 0, 0, px, px, x, y, cell, cell);
+}
+
+window.renderSheet = async function (spec) {
+  const cell = spec.cell, cols = spec.cols, labelH = 22, headH = 34;
+  const rows = Math.ceil(spec.items.length / cols);
+  const canvas = document.createElement('canvas');
+  canvas.width = cols * cell;
+  canvas.height = headH + rows * (cell + labelH);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#161b28';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#ffd98a';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(spec.title, 10, headH / 2);
+  for (let i = 0; i < spec.items.length; i++) {
+    const cx = (i % cols) * cell, cy = headH + Math.floor(i / cols) * (cell + labelH);
+    await drawCell(ctx, cx, cy, cell, spec.items[i], spec.view);
+    ctx.strokeStyle = '#161b28';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx + 1, cy + 1, cell - 2, cell - 2);
+    ctx.fillStyle = '#e8ecf5';
+    ctx.font = '12px monospace';
+    ctx.textBaseline = 'middle';
+    let label = spec.items[i].label;
+    while (label.length > 4 && ctx.measureText(label).width > cell - 10) label = label.slice(0, -2);
+    ctx.fillText(label, cx + 6, cy + cell + labelH / 2);
+  }
+  return canvas.toDataURL('image/png');
+};
+
+window.glInfo = function () {
+  ensureRenderer(64);
+  const gl = renderer.getContext();
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+};
+window.viewerReady = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Offline bake and measurement tool for the procedural audio library
+    (Assets/_CapybaraZenForce/Scripts/Sim/AudioSynth). It writes WAV files for inspection, prints an
+    objective report (peak, RMS, crest factor, spectral centroid, energy above 8 kHz, DC, zero
+    crossings, loudness) and times the music engine. Commands: sfx, music, demo, report, speed,
+    describe (see the header of Program.cs). render_previews.sh runs the lot and redraws the
+    spectrograms in docs/preview/audio. Output directories named "out" are git-ignored; do not
+    commit WAV files.
+
+    Stand-alone on purpose: it is not part of Tools/SimTests/SimTests.sln, and it compiles only
+    Program.cs, so it does not collide with other projects under Tools/Bake.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>czf-audiobake</AssemblyName>
+    <RootNamespace>CapybaraZenForce.Tools.AudioBake</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../SimTests/Sim/CapybaraZenForce.Sim.csproj" />
+  </ItemGroup>
+</Project>

@@ -313,7 +313,7 @@ namespace CapybaraZenForce.Sim
                     // Tidal Bubble: a slow wall of giant bubbles that drinks hostile fire.
                     for (int i = -2; i <= 2; i++)
                     {
-                        PlayerShot s = NewShot(p, ShotSource.Primary, ShotKind.TidalBubble, p.X + i * 0.95f, p.Y + 0.4f, MathX.UpAngle, 4f, 6f * p.DamageMul, Element.Bubble);
+                        PlayerShot s = NewShot(p, ShotSource.Primary, ShotKind.TidalBubble, p.X + i * 0.95f, p.Y + 0.4f, MathX.UpAngle, 4f, 16f * p.DamageMul, Element.Bubble);
                         s.radius = 0.5f; s.life = 4f; s.flags = ShotFlags.PierceAll | ShotFlags.AbsorbBullets | ShotFlags.Soak | ShotFlags.NoCrit; s.param = 12f; s.status = 4f; s.weaponTag = Tag;
                         sim.Shots.Spawn(ref s);
                     }
@@ -351,7 +351,8 @@ namespace CapybaraZenForce.Sim
             s.flags = ShotFlags.WallBounce | ShotFlags.Soak | ShotFlags.ExplodeOnExpire | ShotFlags.Notify | ShotFlags.NoCrit;
             s.status = 3f;
             if (m.Has(Stat.BubbleSoap) && !mini) { s.flags |= ShotFlags.AbsorbBullets; s.param = 2f * m[Stat.BubbleSoap]; }
-            if (m.Has(Stat.BubbleEvo)) s.homing = 2.6f;
+            // Seeking bubbles bunch up on one target, which costs spread; the evolved bubble hits harder to make up for it.
+            if (m.Has(Stat.BubbleEvo)) { s.homing = 2.6f; s.damage *= 1.45f; }
             s.weaponTag = Tag;
             sim.Shots.Spawn(ref s);
         }

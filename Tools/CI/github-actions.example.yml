@@ -1,0 +1,62 @@
+# CAPYBARA Space Force — continuous integration TEMPLATE.
+#
+# This file is deliberately NOT installed under .github/workflows: copy it there when you want CI.
+# It has never been executed; treat the first run as a test of the template itself.
+#
+# Job "static" needs no Unity licence. Job "unity" needs the repository secrets UNITY_LICENSE,
+# UNITY_EMAIL and UNITY_PASSWORD (see https://game.ci/docs/github/activation). Never commit a licence file.
+
+name: checks
+on:
+  push:
+  pull_request:
+
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Simulation tests (engine-free)
+        run: dotnet test Tools/SimTests/SimTests.sln -c Release
+      - name: Content validation
+        run: dotnet run --project Tools/SimTests/Balance -c Release -- validate
+      - name: Shader static check
+        run: |
+          sudo apt-get update && sudo apt-get install -y glslang-tools
+          python3 Tools/ShaderCheck/check.py
+      - name: Meta files and generated scenes are up to date
+        run: |
+          python3 Tools/gen_meta.py --check
+          python3 Tools/gen_world_scenes.py --check
+
+  # Uncomment once a Unity licence is available as repository secrets.
+  # unity:
+  #   runs-on: ubuntu-24.04
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/cache@v4
+  #       with:
+  #         path: Library
+  #         key: Library-${{ hashFiles('Packages/packages-lock.json') }}
+  #     - name: Edit Mode and Play Mode tests
+  #       uses: game-ci/unity-test-runner@v4
+  #       env:
+  #         UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+  #         UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+  #         UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+  #       with:
+  #         unityVersion: 6000.3.28f1
+  #         testMode: all
+  #     - name: Build game content
+  #       uses: game-ci/unity-builder@v4
+  #       env:
+  #         UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+  #         UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+  #         UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+  #       with:
+  #         unityVersion: 6000.3.28f1
+  #         targetPlatform: StandaloneLinux64
+  #         buildMethod: CapybaraZenForce.Editor.BuildAutomation.BuildLinux
