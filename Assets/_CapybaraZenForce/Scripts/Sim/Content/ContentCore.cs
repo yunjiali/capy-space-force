@@ -250,7 +250,7 @@ namespace CapybaraZenForce.Sim
         // =========================================================================================
         private static void BuildComponents()
         {
-            int[] costs = { 100, 200, 350, 550, 800 };
+            int[] costs = { 60, 120, 200, 300, 420 };   // 1,100 per component, 5,500 to finish one aircraft
             void C(ComponentKind kind, string id, string name, string desc, params string[] notes)
             {
                 _components.Add(new ComponentDef { Kind = kind, Id = id, Name = name, Description = desc, MaxLevel = 5, Costs = costs, LevelNotes = notes });

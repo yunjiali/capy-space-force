@@ -187,9 +187,17 @@ namespace CapybaraZenForce.Sim
                                 // Freeze attacks never cost a heart: they slow the aircraft, which is its own kind of trouble.
                                 p.ChilledTime = 2.4f;
                                 Events.Add(SimEventType.PlayerChilled, p.X, p.Y, 0f, 2.4f, k);
+                                Bullets.RemoveAt(i);
                             }
-                            else HurtPlayer(p, b.x, b.y);
-                            Bullets.RemoveAt(i);
+                            else
+                            {
+                                // A hit clears the bullets around the aircraft (this one included) and compacts the pool, so the
+                                // index is only trusted again after checking it still names the same bullet.
+                                int hitId = b.id;
+                                HurtPlayer(p, b.x, b.y);
+                                if (i < Bullets.Count && bullets[i].id == hitId) Bullets.RemoveAt(i);
+                                if (i > Bullets.Count) i = Bullets.Count;
+                            }
                             vulnerable = p.IsVulnerable;
                         }
                         continue;

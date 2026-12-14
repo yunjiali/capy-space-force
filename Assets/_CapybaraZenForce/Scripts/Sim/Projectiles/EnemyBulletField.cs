@@ -94,6 +94,7 @@ namespace CapybaraZenForce.Sim
 
         public void RemoveAt(int i)
         {
+            if (i < 0 || i >= Count) return;
             Count--;
             if (i != Count) Items[i] = Items[Count];
         }
