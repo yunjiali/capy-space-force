@@ -213,7 +213,31 @@ namespace CapybaraZenForce.Sim
 
         private static void BuildWorlds()
         {
+            // Campaign order. Each world lives in its own file under Content/Worlds and implements its hook.
             BuildWorld01();
+            BuildWorld02();
+            BuildWorld03();
+            BuildWorld04();
+            BuildWorld05();
+            BuildWorld06();
+            BuildWorld07();
+            BuildWorld08();
+            BuildWorld09();
+            BuildWorld10();
+            BuildWorld11();
+            BuildWorld12();
         }
+
+        static partial void BuildWorld02();   // emerald_amazon
+        static partial void BuildWorld03();   // candy_cosmos
+        static partial void BuildWorld04();   // ocean_of_dreams
+        static partial void BuildWorld05();   // frost_kingdom
+        static partial void BuildWorld06();   // volcano_realm
+        static partial void BuildWorld07();   // sky_temple
+        static partial void BuildWorld08();   // cyber_city
+        static partial void BuildWorld09();   // asteroid_frontier
+        static partial void BuildWorld10();   // gravity_galaxy
+        static partial void BuildWorld11();   // dream_wonderland
+        static partial void BuildWorld12();   // nightmare_citadel
     }
 }
