@@ -134,6 +134,49 @@ in a private assembly that implements `IPlatformServices`, outside this public c
 
 `BuildLinux` is a development convenience for CI smoke builds; Linux is not a target platform.
 
+### Browser test build (WebGL) and Netlify
+
+Not a release target: a browser build exists so that the game can be play-tested from a link. It
+was added at the owner's request on 2026-12-14. **No browser build has been made yet**; everything
+in this section is written and compile-checked only.
+
+- `BuildWebGL` (menu: *Build > WebGL (browser test build)*) writes a folder with `index.html`.
+  `BuildWebGLWithContent` is the batch entry point: it runs *Build Game Content* first, reports
+  content problems as errors, and builds the player regardless.
+- The build uses Gzip compression with the loader's decompression fallback, so it works on any
+  static host without response-header configuration, and Unity's default page template.
+- Browser differences handled in code: the save goes to the browser's storage for the page through
+  PlayerPrefs (`PlayerPrefsSaveStorage`), so progress stays in that browser; music is rendered a
+  little ahead on the main thread and queued as half-second clips (`AudioManager`), because a
+  browser has no audio thread to pull from; the frame rate follows the browser; the page never
+  jumps to full screen by itself; there is no Quit button.
+
+**The workflow.** `.github/workflows/webgl-netlify.yml` builds with a licensed Unity Editor through
+[GameCI](https://game.ci) (`game-ci/unity-builder@v5`) and publishes the result to the Netlify
+project `capy-space-force` (https://capy-space-force.netlify.app, public). It runs on every push to
+the working branch that touches `Assets`, `Packages`, `ProjectSettings` or the workflow itself, and
+on demand. A second job publishes a digest of the Unity log as a check run named *Unity log digest*
+on the commit.
+
+It needs these repository secrets (GitHub > the repository > Settings > Secrets and variables >
+Actions). Nobody but the owner can provide them, and they must never be committed:
+
+| Secret | What it is |
+| --- | --- |
+| `UNITY_LICENSE` | The whole contents of `Unity_lic.ulf` for a Personal licence. Activate in Unity Hub (Preferences > Licenses > Add > Get a free personal license), then find the file at `C:\ProgramData\Unity\Unity_lic.ulf` (Windows), `/Library/Application Support/Unity/Unity_lic.ulf` (macOS) or `~/.local/share/unity3d/Unity/Unity_lic.ulf` (Linux). |
+| `UNITY_SERIAL` | Instead of `UNITY_LICENSE`, for a Plus / Pro licence: the serial number. |
+| `UNITY_EMAIL` | The e-mail address of the Unity account that owns the licence. |
+| `UNITY_PASSWORD` | That account's password. |
+| `NETLIFY_AUTH_TOKEN` | A Netlify personal access token (Netlify > User settings > Applications > Personal access tokens). |
+
+The licence steps are GameCI's own (their *Activation* page). Until the secrets exist the workflow
+stops at its first step and says which are missing. The Netlify project identifier in the workflow
+is not a secret.
+
+This workflow is also the first time a real Unity Editor imports the project, so expect it to fail
+on import, shader or serialisation errors before it produces a playable page; read the digest, fix,
+push again.
+
 ## 5. Platform abstraction
 
 | Concern | Seam |
@@ -164,10 +207,13 @@ python3 Tools/ShaderCheck/check.py
 
 ## 7. Continuous integration
 
-`Tools/CI/github-actions.example.yml` is a template (deliberately not installed under
-`.github/workflows`): it runs the three checks above on every push, and shows where a licensed
-Unity job (GameCI) would run the Edit Mode and Play Mode tests and the content build. A Unity
-licence must be provided as a repository secret by the owner; never commit a `.ulf` file.
+`Tools/CI/github-actions.example.yml` is a template (not installed under `.github/workflows`): it
+runs the three checks above on every push, and shows where a licensed Unity job (GameCI) would run
+the Edit Mode and Play Mode tests and the content build. A Unity licence must be provided as a
+repository secret by the owner; never commit a `.ulf` file.
+
+One workflow **is** installed, at the owner's request: `.github/workflows/webgl-netlify.yml`, the
+browser test build described in section 4.
 
 ## 8. Release checklist (nothing here has been done yet)
 

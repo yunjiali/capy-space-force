@@ -48,8 +48,10 @@ namespace CapybaraZenForce.Game
             Ui.Initialise(this);
             ApplySettings();
 #if !UNITY_EDITOR
-            // Desktop players only: restore the saved window mode (phones and consoles are always full screen).
-            if (!Application.isMobilePlatform && !Application.isConsolePlatform && Screen.fullScreen != Settings.Fullscreen)
+            // Desktop players only: restore the saved window mode (phones and consoles are always full screen, and
+            // a browser page must not jump to full screen on the visitor's first click).
+            if (!Application.isMobilePlatform && !Application.isConsolePlatform && Application.platform != RuntimePlatform.WebGLPlayer
+                && Screen.fullScreen != Settings.Fullscreen)
                 Screen.fullScreen = Settings.Fullscreen;
 #endif
         }
@@ -129,7 +131,9 @@ namespace CapybaraZenForce.Game
             ActiveQuality = s.Quality < 0 ? DetectQuality() : (QualityTier)Mathf.Clamp(s.Quality, 0, 2);
             RenderKit.GlowScale = PresentationConfig.Active.For(ActiveQuality).glowScale;
             RenderKit.ApplyQuality(ActiveQuality);
-            Application.targetFrameRate = s.TargetFrameRate <= 30 ? 30 : 60;
+            // In a browser the page's own animation frames pace the game; forcing 60 there makes it stutter.
+            bool browser = Application.platform == RuntimePlatform.WebGLPlayer;
+            Application.targetFrameRate = s.TargetFrameRate <= 30 ? 30 : (browser ? -1 : 60);
             QualitySettings.vSyncCount = 0;
             Audio.ApplySettings(s);
             Input.StickSensitivity[0] = s.Players[0].StickSensitivity;

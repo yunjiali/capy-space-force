@@ -21,6 +21,12 @@ namespace CapybaraZenForce.Editor
     {
         private const string Generated = Root + "/Art/Generated";
         private static readonly List<string> Problems = new List<string>();
+        /// <summary>
+        /// In batch mode a content problem normally ends the Editor with exit code 1. A build that should carry
+        /// on regardless (the browser test build) switches this off for its own run and reads the count itself.
+        /// </summary>
+        internal static bool ExitOnProblems = true;
+        internal static int ProblemCount => Problems.Count;
         private static int _created, _updated;
 
         private static readonly (string name, string folder, EntryMode mode)[] CoreScenes =
@@ -50,7 +56,7 @@ namespace CapybaraZenForce.Editor
             if (Problems.Count > 0)
             {
                 Debug.LogError("[CAPYBARA Space Force] Build Game Content problems:\n  " + string.Join("\n  ", Problems));
-                if (Application.isBatchMode) EditorApplication.Exit(1);
+                if (Application.isBatchMode && ExitOnProblems) EditorApplication.Exit(1);
             }
         }
 

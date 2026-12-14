@@ -49,6 +49,7 @@ families, 4 game modes. Do not shrink the scope silently; record any shortfall i
       Bake/               dotnet tools that bake audio / content JSON / debug renders
       ShaderCheck/        glslang-based static check of every shader pass
       CI/                 continuous-integration template (not installed under .github)
+    .github/workflows/    webgl-netlify.yml: browser test build (GameCI) published to Netlify
     docs/                 design, architecture, progress, known issues, manifests
 
 ## Everyday commands

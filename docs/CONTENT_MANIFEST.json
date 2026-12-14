@@ -331,6 +331,13 @@
    "state": "Not started",
    "how": "none",
    "note": "Needs official Nintendo developer access; no build attempted"
+  },
+  {
+   "id": "build_webgl",
+   "name": "Browser (WebGL) test build and Netlify workflow",
+   "state": "Not started",
+   "how": "none",
+   "note": "Not a release target. Entry point, runtime differences and CI workflow written; needs the owner's Unity licence as a repository secret; no build attempted"
   }
  ],
  "modes": [

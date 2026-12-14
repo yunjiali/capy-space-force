@@ -12,6 +12,7 @@ namespace CapybaraZenForce.Editor
     ///
     ///   Unity -batchmode -quit -projectPath . -executeMethod CapybaraZenForce.Editor.BuildAutomation.BuildWindows
     ///   … BuildAndroid / BuildIOS / BuildSwitch          optional: -czfOutput &lt;dir&gt;  -czfDevelopment
+    ///   … BuildWebGLWithContent                          the browser test build used by the CI workflow
     ///
     /// A target is only attempted when its build support module is installed in the running Editor. Nothing here
     /// contains or needs platform credentials: signing (Android keystore, iOS provisioning) is supplied by the
@@ -36,6 +37,36 @@ namespace CapybaraZenForce.Editor
         [MenuItem("Tools/CAPYBARA Space Force/Build/Linux (development check)", priority = 64)]
         public static void BuildLinux() => Build(BuildTarget.StandaloneLinux64, BuildTargetGroup.Standalone, "Linux", "CapybaraSpaceForce.x86_64");
 
+        /// <summary>
+        /// A browser build for play-testing. Not one of the release targets: it exists so that the game can be
+        /// tried from a link. The output folder holds index.html and can be served by any static host.
+        /// </summary>
+        [MenuItem("Tools/CAPYBARA Space Force/Build/WebGL (browser test build)", priority = 65)]
+        public static void BuildWebGL() => Build(BuildTarget.WebGL, BuildTargetGroup.WebGL, "WebGL", "");
+
+        /// <summary>
+        /// Batch entry point of the CI workflow: runs Build Game Content, then builds for the browser. Content
+        /// problems are logged as errors but do not stop the build, so that a first build is not lost to one
+        /// failed generation step; the player build itself must succeed.
+        /// </summary>
+        public static void BuildWebGLWithContent()
+        {
+            ProjectBuilder.ExitOnProblems = false;
+            try
+            {
+                ProjectBuilder.BuildAll();
+                if (ProjectBuilder.ProblemCount > 0)
+                    Debug.LogError("[CAPYBARA Space Force] Build Game Content reported " + ProjectBuilder.ProblemCount + " problem(s); building the player anyway.");
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                Debug.LogError("[CAPYBARA Space Force] Build Game Content stopped with an exception; building the player anyway.");
+            }
+            finally { ProjectBuilder.ExitOnProblems = true; }
+            BuildWebGL();
+        }
+
         private static void Build(BuildTarget target, BuildTargetGroup group, string folder, string file)
         {
             if (!BuildPipeline.IsBuildTargetSupported(group, target))
@@ -48,7 +79,8 @@ namespace CapybaraZenForce.Editor
             foreach (EditorBuildSettingsScene s in EditorBuildSettings.scenes) if (s.enabled && File.Exists(s.path)) scenes.Add(s.path);
             if (scenes.Count == 0) { Fail("No scenes are enabled in the build settings. Run Tools > CAPYBARA Space Force > Build Game Content first."); return; }
 
-            string output = Arg("-czfOutput") ?? Path.Combine("Builds", folder);
+            // -customBuildPath is what the GameCI builder action passes; -czfOutput is this project's own switch.
+            string output = Arg("-czfOutput") ?? Arg("-customBuildPath") ?? Path.Combine("Builds", folder);
             Directory.CreateDirectory(output);
             bool development = HasFlag("-czfDevelopment");
 
@@ -58,12 +90,24 @@ namespace CapybaraZenForce.Editor
                 PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             }
 
+            if (target == BuildTarget.WebGL)
+            {
+                // Gzip with the loader's own unpacking: the build then works on any static host, whether or not
+                // the host can be told to send Content-Encoding headers.
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+                PlayerSettings.WebGL.decompressionFallback = true;
+                PlayerSettings.WebGL.dataCaching = true;
+                PlayerSettings.defaultWebScreenWidth = 1280;
+                PlayerSettings.defaultWebScreenHeight = 720;
+            }
+
             BuildPlayerOptions options = new BuildPlayerOptions
             {
                 scenes = scenes.ToArray(),
                 target = target,
                 targetGroup = group,
-                locationPathName = Path.Combine(output, file),
+                // A browser build is a folder (index.html inside it); every other target is a file in the folder.
+                locationPathName = file.Length > 0 ? Path.Combine(output, file) : output,
                 options = development ? BuildOptions.Development | BuildOptions.AllowDebugging : BuildOptions.None
             };
 

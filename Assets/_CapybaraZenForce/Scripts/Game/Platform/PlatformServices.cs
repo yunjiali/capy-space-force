@@ -42,7 +42,9 @@ namespace CapybaraZenForce.Game
         public void Initialise() { }
         public void Tick() { }
         public void Shutdown() { }
-        public ISaveStorage CreateSaveStorage() => new FileSaveStorage(Application.persistentDataPath);
+        public ISaveStorage CreateSaveStorage() => Application.platform == RuntimePlatform.WebGLPlayer
+            ? (ISaveStorage)new PlayerPrefsSaveStorage()
+            : new FileSaveStorage(Application.persistentDataPath);
         public void UnlockAchievement(string achievementId) { }
         public string UserDisplayName => null;
         public bool CanQuit => !Application.isMobilePlatform && !Application.isConsolePlatform && Application.platform != RuntimePlatform.WebGLPlayer;
@@ -60,6 +62,32 @@ namespace CapybaraZenForce.Game
             pad.SetMotorSpeeds(s * 0.6f, s);
             Rumble.StopAfter(pad, Mathf.Clamp(seconds, 0.02f, 1f));
 #endif
+        }
+    }
+
+    /// <summary>
+    /// Save storage for the browser build. A browser has no real file system: Unity keeps PlayerPrefs in the
+    /// browser's own storage for the page, and writes them out when asked, which is all a small profile needs.
+    /// Each save entry is one key. Progress stays in that browser on that device.
+    /// </summary>
+    public sealed class PlayerPrefsSaveStorage : ISaveStorage
+    {
+        private const string Prefix = "czf.save.";
+
+        public bool Exists(string name) => PlayerPrefs.HasKey(Prefix + name);
+        public string Read(string name) => PlayerPrefs.HasKey(Prefix + name) ? PlayerPrefs.GetString(Prefix + name) : null;
+
+        public void WriteAtomic(string name, string text)
+        {
+            PlayerPrefs.SetString(Prefix + name, text);
+            PlayerPrefs.Save();
+        }
+
+        public void Delete(string name)
+        {
+            if (!PlayerPrefs.HasKey(Prefix + name)) return;
+            PlayerPrefs.DeleteKey(Prefix + name);
+            PlayerPrefs.Save();
         }
     }
 

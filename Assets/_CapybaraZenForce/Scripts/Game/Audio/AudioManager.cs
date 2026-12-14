@@ -43,6 +43,16 @@ namespace CapybaraZenForce.Game
 
         private MusicEngine _music;
         private AudioSource _musicSource;
+
+        // A browser has no audio thread that could pull PCM from the music engine, so there the music is rendered
+        // a little ahead on the main thread and queued as short clips that follow one another exactly.
+        private const int ChunkSources = 5;
+        private const double ChunkSeconds = 0.5, ChunkLookahead = 1.2;
+        private bool _chunked;
+        private AudioSource[] _chunkSources;
+        private float[] _chunk;                  // one chunk, interleaved stereo
+        private int _chunkFrames, _chunkFilled, _chunkNext;
+        private double _chunkStart;              // audio-clock time at which the next chunk begins
         private int _sampleRate = 44100;
         private int _sfxRate = 32000;
         private float _master = 1f, _musicVolume = 0.8f, _sfxVolume = 1f, _uiVolume = 0.9f;
@@ -69,9 +79,25 @@ namespace CapybaraZenForce.Game
             _music = new MusicEngine(_sampleRate);
             _musicSource = gameObject.AddComponent<AudioSource>();
             _musicSource.playOnAwake = false; _musicSource.spatialBlend = 0f; _musicSource.loop = true; _musicSource.priority = 0;
-            // A streamed clip: Unity pulls PCM from the music engine on its audio thread.
-            _musicSource.clip = AudioClip.Create("CZF Music", _sampleRate * 2, 2, _sampleRate, true, OnMusicRead);
-            _musicSource.Play();
+            _chunked = Application.platform == RuntimePlatform.WebGLPlayer;
+            if (_chunked)
+            {
+                _chunkFrames = (int)(_sampleRate * ChunkSeconds);
+                _chunk = new float[_chunkFrames * 2];
+                _chunkSources = new AudioSource[ChunkSources];
+                for (int i = 0; i < ChunkSources; i++)
+                {
+                    AudioSource s = gameObject.AddComponent<AudioSource>();
+                    s.playOnAwake = false; s.spatialBlend = 0f; s.loop = false; s.priority = 0;
+                    _chunkSources[i] = s;
+                }
+            }
+            else
+            {
+                // A streamed clip: Unity pulls PCM from the music engine on its audio thread.
+                _musicSource.clip = AudioClip.Create("CZF Music", _sampleRate * 2, 2, _sampleRate, true, OnMusicRead);
+                _musicSource.Play();
+            }
             StartCoroutine(PrewarmLoop());
         }
 
@@ -87,6 +113,36 @@ namespace CapybaraZenForce.Game
         private void OnMusicRead(float[] data)
         {
             lock (_musicLock) { _music.Read(data, 0, data.Length / 2, 2); }
+        }
+
+        /// <summary>
+        /// Browser only: keeps about a second of music queued. Rendering is spread over frames (at most twice real
+        /// time per call), so that no single frame pays for a whole chunk.
+        /// </summary>
+        private void PumpMusicChunks()
+        {
+            double now = AudioSettings.dspTime;
+            // Fell behind (a long hitch, a hidden tab): everything queued has played, so start again just ahead.
+            if (_chunkStart < now + 0.05) _chunkStart = now + 0.15;
+            int budget = Mathf.Clamp((int)(_sampleRate * Time.unscaledDeltaTime * 2f), 512, 4096);
+            while (budget > 0 && _chunkStart - now < ChunkLookahead)
+            {
+                int n = Mathf.Min(budget, _chunkFrames - _chunkFilled);
+                lock (_musicLock) { _music.Read(_chunk, _chunkFilled * 2, n, 2); }
+                _chunkFilled += n;
+                budget -= n;
+                if (_chunkFilled < _chunkFrames) break;
+
+                AudioSource s = _chunkSources[_chunkNext];
+                _chunkNext = (_chunkNext + 1) % _chunkSources.Length;
+                if (s.clip != null) { s.Stop(); Destroy(s.clip); }
+                AudioClip clip = AudioClip.Create("CZF Music", _chunkFrames, 2, _sampleRate, false);
+                clip.SetData(_chunk, 0);
+                s.clip = clip;
+                s.PlayScheduled(_chunkStart);
+                _chunkStart += (double)_chunkFrames / _sampleRate;
+                _chunkFilled = 0;
+            }
         }
 
         public void PlayMusic(string trackId, float fadeSeconds = 1.5f)
@@ -221,7 +277,13 @@ namespace CapybaraZenForce.Game
             float dt = Time.unscaledDeltaTime;
             _duck = Mathf.MoveTowards(_duck, _duckTarget, dt * 4f);
             _duckTarget = Mathf.MoveTowards(_duckTarget, 0f, dt * 0.9f);
-            _musicSource.volume = Muted ? 0f : _musicVolume * _master * (1f - 0.7f * _duck);
+            float musicVolume = Muted ? 0f : _musicVolume * _master * (1f - 0.7f * _duck);
+            _musicSource.volume = musicVolume;
+            if (_chunked)
+            {
+                for (int i = 0; i < _chunkSources.Length; i++) _chunkSources[i].volume = musicVolume;
+                PumpMusicChunks();
+            }
             foreach (var kv in _loops)
             {
                 LoopEntry l = kv.Value;

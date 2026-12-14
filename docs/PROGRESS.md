@@ -133,8 +133,9 @@ player build), anything on a device, any listening test.
 7. **Diminishing returns on primary cards** (`GameSim.PrimaryEfficiency`) to keep full builds near
    four to five times base output.
 8. **Difficulty changes patterns, not sponges**: enemy health varies only from × 0.85 to × 1.2.
-9. **No CI workflow installed**: a template is provided under `Tools/CI`, because adding a workflow
-   starts automation the owner did not ask for.
+9. **CI**: the general template under `Tools/CI` is still not installed. One workflow was installed
+   at the owner's request on 2026-12-14: `.github/workflows/webgl-netlify.yml`, which builds a
+   browser test build with a licensed Editor (GameCI) and publishes it to Netlify.
 10. **No store or console SDK** in the repository; platform services go through `IPlatformServices`.
 11. **Content is a C# database, not ScriptableObject assets.** Assets cannot be authored without an
     Editor, and the simulation must stay engine-free. The only ScriptableObject is
@@ -158,6 +159,23 @@ player build), anything on a device, any listening test.
 9. Platform builds: Windows, Android, iOS (on a Mac); store integrations in separate assemblies;
    Nintendo Switch only with official developer access.
 10. Choose a licence; trademark check; store assets; privacy statement.
+
+## 7a. Browser test build (added 2026-12-14, at the owner's request)
+
+The owner asked for a Netlify deployment to test the game. Nothing playable existed, so the chosen
+route is a real Unity WebGL build made in GitHub Actions and published to the Netlify project
+`capy-space-force` (https://capy-space-force.netlify.app). Done so far:
+
+- Netlify project created (empty until the first successful build).
+- `BuildAutomation.BuildWebGL` / `BuildWebGLWithContent`, and the browser differences in the
+  runtime (save storage, queued music, frame pacing, full screen). Compiled against the reference
+  assemblies; never built.
+- `.github/workflows/webgl-netlify.yml` and the instructions in `docs/BUILD_GUIDE.md`, section 4.
+
+Waiting on the owner: the repository secrets `UNITY_LICENSE` (or `UNITY_SERIAL`), `UNITY_EMAIL`,
+`UNITY_PASSWORD` and `NETLIFY_AUTH_TOKEN`. Once they exist, every push runs the build; the first
+runs are expected to fail on import errors, which is the same work as step 1 of section 7, done
+through the *Unity log digest* check run instead of a local Editor.
 
 ## 8. Next step for whoever continues
 

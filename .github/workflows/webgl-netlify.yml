@@ -1,0 +1,150 @@
+# Builds the game for the browser with a licensed Unity Editor (GameCI) and publishes it to Netlify.
+# This is a play-test build, not one of the release targets.
+#
+# Repository secrets it needs (Settings > Secrets and variables > Actions):
+#   UNITY_LICENSE        the contents of Unity_lic.ulf (Personal licence)   - or -
+#   UNITY_SERIAL         the serial number of a Plus / Pro licence
+#   UNITY_EMAIL          the Unity account the licence belongs to
+#   UNITY_PASSWORD       that account's password
+#   NETLIFY_AUTH_TOKEN   a Netlify personal access token
+# See docs/BUILD_GUIDE.md, "Browser test build".
+name: WebGL test build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'claude/kind-pascal-ftyffg'
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/webgl-netlify.yml'
+
+concurrency:
+  group: webgl-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # The "capy-space-force" Netlify project. An identifier, not a secret.
+  NETLIFY_SITE_ID: c8abefd3-5c9d-452b-86df-8e2294e9e9b1
+  BUILD_DIR: build/WebGL/WebGL
+
+jobs:
+  build:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check the required secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          missing=""
+          if [ -z "$UNITY_LICENSE" ] && [ -z "$UNITY_SERIAL" ]; then missing="$missing UNITY_LICENSE"; fi
+          if [ -z "$UNITY_EMAIL" ]; then missing="$missing UNITY_EMAIL"; fi
+          if [ -z "$UNITY_PASSWORD" ]; then missing="$missing UNITY_PASSWORD"; fi
+          if [ -z "$NETLIFY_AUTH_TOKEN" ]; then missing="$missing NETLIFY_AUTH_TOKEN"; fi
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secret(s):$missing. See docs/BUILD_GUIDE.md, 'Browser test build'."
+            exit 1
+          fi
+
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Free disk space for the Unity image
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h / | tail -n 1
+
+      - name: Restore the Library cache
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-WebGL-
+
+      - name: Build (Unity, WebGL)
+        uses: game-ci/unity-builder@v5
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          # Runs Build Game Content, then the player build (Assets/_CapybaraZenForce/Editor/BuildAutomation.cs).
+          buildMethod: CapybaraZenForce.Editor.BuildAutomation.BuildWebGLWithContent
+          versioning: None
+          allowDirtyBuild: true
+
+      - name: Check the build output
+        run: |
+          if [ ! -f "$BUILD_DIR/index.html" ]; then
+            echo "::error::Unity finished without producing $BUILD_DIR/index.html"
+            ls -R build 2>/dev/null | head -n 60
+            exit 1
+          fi
+          du -sh "$BUILD_DIR"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Deploy to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: npx --yes netlify-cli@27 deploy --prod --no-build --dir "$BUILD_DIR" --message "WebGL test build ${GITHUB_SHA::7}"
+
+      - name: Keep the build as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: webgl-build
+          path: ${{ env.BUILD_DIR }}
+          retention-days: 7
+
+  # Publishes the errors and the tail of the Unity log as a check run on the commit, so that the outcome can be
+  # read through the GitHub API without downloading the whole job log.
+  digest:
+    name: Log digest
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      checks: write
+    steps:
+      - name: Publish a digest of the build log
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          job=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --jq '.jobs[] | select(.name == "Build and deploy") | .id' | head -n 1)
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job/logs" > full.log || true
+          sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' full.log > log.txt
+          {
+            echo "Build job result: $BUILD_RESULT"
+            echo
+            echo "== Errors and notable lines (first 250, duplicates removed) =="
+            grep -E "error CS[0-9]+|warning CS[0-9]+.*_CapybaraZenForce|Shader error|Shader warning in 'CZF|: error |Exception|BuildFailedException|CAPYBARA Space Force\]|Build (succeeded|failed)|exit code|##\[error\]|Missing repository secret|Activation (failed|successful)|No valid Unity|Scripts have compiler errors|Failed to|could not be (found|loaded)|Deploy is live|Website (draft )?URL|Unique deploy URL" log.txt \
+              | awk '!seen[$0]++' | head -n 250 || true
+            echo
+            echo "== Last 150 lines of the job log =="
+            tail -n 150 log.txt
+          } > digest.txt
+          head -c 60000 digest.txt > digest.cut
+          jq -n --arg sha "$GITHUB_SHA" --arg result "$BUILD_RESULT" --rawfile text digest.cut \
+            '{name: "Unity log digest", head_sha: $sha, status: "completed", conclusion: "neutral",
+              output: {title: ("Build job: " + $result), summary: "Errors and the tail of the Unity WebGL build log.", text: $text}}' > body.json
+          gh api -X POST "repos/$GITHUB_REPOSITORY/check-runs" --input body.json > /dev/null

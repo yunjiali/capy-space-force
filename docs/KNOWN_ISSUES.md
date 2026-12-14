@@ -109,6 +109,19 @@ Until someone opens it in Unity 6000.3.28f1, all of the following are unknown:
 3. Nintendo Switch support is an entry point and an abstraction, nothing more; it needs official
    developer access.
 4. iOS requires a Mac with Xcode; nothing has been tried.
+5. **Browser (WebGL) test build: written, never built.** It is not a target of the specification.
+   Unverified assumptions, each of which may need a fix once a build exists:
+   - music is queued as half-second clips with `AudioSource.PlayScheduled`; clicks at the joins,
+     drift or silence are all possible until someone has listened to it in a browser, and changes
+     of intensity arrive about a second late;
+   - the music is rendered on the main thread there, so its cost comes out of the frame time;
+   - the save lives in the browser's storage for the page (PlayerPrefs, about 1 MB at most) and
+     is lost when site data is cleared;
+   - Unity's default page template is used: a fixed 1280 × 720 canvas on desktop browsers, a
+     full-window canvas on phones;
+   - the custom shaders have never been compiled for WebGL 2, and phone browsers are untested.
+   Unity's manual pages for the Web platform could not be read from the build container, so these
+   choices rest on general knowledge of the platform rather than on the current documentation.
 
 ## E. Deviations from the specification
 
@@ -125,6 +138,8 @@ Until someone opens it in Unity 6000.3.28f1, all of the following are unknown:
 ## F. Process
 
 1. No licence has been chosen for the project's own code (see `docs/ASSET_LICENCES.md`).
-2. Continuous integration is provided as a template (`Tools/CI/github-actions.example.yml`), not
-   installed, and has never run.
+2. The general continuous-integration template (`Tools/CI/github-actions.example.yml`) is not
+   installed and has never run. The one installed workflow is the browser test build
+   (`.github/workflows/webgl-netlify.yml`); it needs the owner's Unity licence and a Netlify token
+   as repository secrets and has not produced a build yet.
 3. No trademark search has been done for the game's name.
