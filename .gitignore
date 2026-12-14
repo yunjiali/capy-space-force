@@ -50,3 +50,6 @@ Tools/**/TestResults/
 *.p12
 *.mobileprovision
 .env
+
+# Local agent worktrees (never part of the project)
+.claude/worktrees/
