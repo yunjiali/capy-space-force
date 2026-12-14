@@ -82,7 +82,13 @@ namespace CapybaraZenForce.Sim
         public static PatternDef Off(this PatternDef p, float x, float y) { p.OffsetX = x; p.OffsetY = y; return p; }
         public static PatternDef Fixed(this PatternDef p) { p.FixedCount = true; return p; }
         public static PatternDef Flag(this PatternDef p, BulletFlags f) { p.Flags |= f; return p; }
-        public static PatternDef Bouncy(this PatternDef p, int bounces) { p.Bounces = bounces; return p; }
+        public static PatternDef Bouncy(this PatternDef p, int bounces) { p.Bounces = bounces; p.Flags |= BulletFlags.Bounce; return p; }
+        /// <summary>Freeze attack: a hit chills (slows) the aircraft instead of costing a heart.</summary>
+        public static PatternDef Chilling(this PatternDef p) { p.Flags |= BulletFlags.Chill; return p; }
+        /// <summary>Bent by gravity wells on every difficulty.</summary>
+        public static PatternDef Heavy(this PatternDef p) { p.Flags |= BulletFlags.GravityAffected; return p; }
+        /// <summary>Turns around when the mission script fires a (telegraphed) Reverse event.</summary>
+        public static PatternDef Reversing(this PatternDef p) { p.Flags |= BulletFlags.Reversible; return p; }
         public static PatternDef At(this PatternDef p, float angle) { p.Angle = angle; p.AimAtPlayer = false; return p; }
         public static PatternDef Step(this PatternDef p, float speedStep) { p.SpeedStep = speedStep; return p; }
         public static PatternDef Size(this PatternDef p, float radius) { p.Radius = radius; return p; }
@@ -113,6 +119,14 @@ namespace CapybaraZenForce.Sim
         /// <summary>Rotating arms around the boss. Arms start <paramref name="inner"/> from the centre and reach <paramref name="outer"/>.</summary>
         public static ZoneSpawn Barrier(int arms, float inner, float outer, float thickness, float spin, float telegraph, float duration)
             => new ZoneSpawn { Kind = ZoneKind.RotatingBarrier, AttachToBoss = true, Radius = outer, Height = inner, Width = thickness, Param = arms, Spin = spin, Telegraph = telegraph, Duration = duration };
+
+        /// <summary>A one-way portal for hostile shots: anything entering the ring at (x, y) leaves from (exitX, exitY).</summary>
+        public static ZoneSpawn Portal(float x, float y, float exitX, float exitY, float radius, float telegraph, float duration)
+            => new ZoneSpawn { Kind = ZoneKind.DreamPortal, X = x, Y = y, Width = exitX, Height = exitY, Radius = radius, Telegraph = telegraph, Duration = duration };
+
+        /// <summary>A round candy bumper that hostile shots ricochet off (harmless to aircraft). Drifts with (vx, vy).</summary>
+        public static ZoneSpawn Bumper(float x, float y, float radius, float telegraph, float duration, float vx = 0f, float vy = 0f)
+            => new ZoneSpawn { Kind = ZoneKind.CandyBounce, X = x, Y = y, Radius = radius, Telegraph = telegraph, Duration = duration, Vx = vx, Vy = vy };
 
         /// <summary>A free-standing rotating barrier (world hazard).</summary>
         public static ZoneSpawn BarrierAt(float x, float y, int arms, float inner, float outer, float thickness, float spin, float telegraph, float duration, float vy = 0f)

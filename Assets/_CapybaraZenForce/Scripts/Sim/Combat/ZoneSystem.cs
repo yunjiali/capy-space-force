@@ -67,6 +67,7 @@ namespace CapybaraZenForce.Sim
             if (z == null) return null;
             z.Width = s.Width; z.Height = s.Height; z.Angle = s.Angle; z.Vx = s.Vx; z.Vy = s.Vy; z.Spin = s.Spin;
             z.Param = s.Param;
+            if (s.Kind == ZoneKind.DreamPortal) { z.X2 = s.Width; z.Y2 = s.Height; z.Width = 0f; z.Height = 0f; }   // exit point (see Hz.Portal)
             return z;
         }
 
@@ -171,6 +172,7 @@ namespace CapybaraZenForce.Sim
             switch (z.Kind)
             {
                 case ZoneKind.FireBarrier:
+                case ZoneKind.IceBarrier:
                 case ZoneKind.LaserGate:
                 case ZoneKind.VineSweep:
                 case ZoneKind.Current:
@@ -188,6 +190,8 @@ namespace CapybaraZenForce.Sim
             {
                 case ZoneKind.LavaEruption:
                 case ZoneKind.FireBarrier:
+                case ZoneKind.IceBarrier:
+                case ZoneKind.Asteroid:
                 case ZoneKind.LaserGate:
                 case ZoneKind.VineSweep:
                 case ZoneKind.RotatingBarrier:
@@ -270,6 +274,16 @@ namespace CapybaraZenForce.Sim
             if (z.Kind == ZoneKind.GravityWell || z.Kind == ZoneKind.Whirlpool)
             {
                 sim.Bullets.Attract(z.X, z.Y, z.Radius * 1.4f, z.Strength * 1.6f, dt, z.Kind == ZoneKind.GravityWell && sim.Diff.ComplexityTier >= 2);
+            }
+            else if (z.Kind == ZoneKind.DreamPortal)
+            {
+                // One-way portal: hostile shots that enter the ring leave from the (clearly marked) exit, heading unchanged.
+                sim.Bullets.Teleport(z.X, z.Y, z.Radius, z.X2 - z.X, z.Y2 - z.Y);
+            }
+            else if (z.Kind == ZoneKind.CandyBounce)
+            {
+                // Candy bumper: hostile shots ricochet off it. Harmless to fly through.
+                sim.Bullets.Deflect(z.X, z.Y, z.Radius);
             }
         }
 

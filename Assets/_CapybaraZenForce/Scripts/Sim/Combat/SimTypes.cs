@@ -77,7 +77,8 @@ namespace CapybaraZenForce.Sim
         Unpurifiable = 1 << 3,    // survives Zen purification (rare, boss specials only)
         Destructible = 1 << 4,    // can be shot down by player fire
         Homing = 1 << 5,
-        Big = 1 << 6
+        Big = 1 << 6,
+        Chill = 1 << 7            // freeze attack: a hit costs no heart but chills the aircraft (slower for a moment)
     }
 
     /// <summary>Per-step player input, produced by the input layer, a bot, or a recorded replay.</summary>
@@ -143,7 +144,8 @@ namespace CapybaraZenForce.Sim
         CoopAbility,        // i0 = ability kind
         Checkpoint,
         ScreenShake,        // a = strength
-        Flash               // a = strength (respect reduced-flash setting in presentation)
+        Flash,              // a = strength (respect reduced-flash setting in presentation)
+        PlayerChilled       // i0 = player, a = seconds
     }
 
     public struct SimEvent

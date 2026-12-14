@@ -60,6 +60,7 @@ namespace CapybaraZenForce.Sim
             if (p.SlipperyTime > 0f) p.SlipperyTime -= dt;
             if (p.SpeedBoostTime > 0f) p.SpeedBoostTime -= dt;
             if (p.WeaponsJammedTime > 0f) p.WeaponsJammedTime -= dt;
+            if (p.ChilledTime > 0f) p.ChilledTime -= dt;
 
             if (p.Down)
             {
@@ -73,6 +74,7 @@ namespace CapybaraZenForce.Sim
             p.Focus = input.focus;
             float speed = p.MoveSpeed * (input.focus ? 0.45f : 1f) * (p.SpeedBoostTime > 0f ? 1.35f : 1f);
             if (p.Mods.Has(Stat.SurvivalOverdrive)) speed *= 1.1f;
+            if (p.ChilledTime > 0f) speed *= 0.62f;
             float wantVx, wantVy;
             if (input.dragging)
             {
@@ -180,7 +182,13 @@ namespace CapybaraZenForce.Sim
                         }
                         if (vulnerable)
                         {
-                            HurtPlayer(p, b.x, b.y);
+                            if ((b.flags & BulletFlags.Chill) != 0)
+                            {
+                                // Freeze attacks never cost a heart: they slow the aircraft, which is its own kind of trouble.
+                                p.ChilledTime = 2.4f;
+                                Events.Add(SimEventType.PlayerChilled, p.X, p.Y, 0f, 2.4f, k);
+                            }
+                            else HurtPlayer(p, b.x, b.y);
                             Bullets.RemoveAt(i);
                             vulnerable = p.IsVulnerable;
                         }

@@ -269,5 +269,42 @@ namespace CapybaraZenForce.Sim
                 if (l > 1e-5f) { b.dirX = nx / l; b.dirY = ny / l; }
             }
         }
+
+        /// <summary>Moves every bullet inside the circle by (dx, dy): the entrance of a one-way portal.</summary>
+        public void Teleport(float cx, float cy, float radius, float dx, float dy)
+        {
+            float r2 = radius * radius;
+            for (int i = 0; i < Count; i++)
+            {
+                ref EnemyBullet b = ref Items[i];
+                if (b.delay > 0f) continue;
+                float ox = b.x - cx, oy = b.y - cy;
+                if (ox * ox + oy * oy > r2) continue;
+                b.bx += dx; b.by += dy; b.x += dx; b.y += dy;
+                b.grazeMask = 0;
+            }
+        }
+
+        /// <summary>Reflects bullets that fly into a round bumper back off its surface.</summary>
+        public void Deflect(float cx, float cy, float radius)
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                ref EnemyBullet b = ref Items[i];
+                if (b.delay > 0f) continue;
+                float ox = b.x - cx, oy = b.y - cy;
+                float r = radius + b.radius;
+                float d2 = ox * ox + oy * oy;
+                if (d2 > r * r || d2 < 1e-6f) continue;
+                float d = MathF.Sqrt(d2);
+                float nx = ox / d, ny = oy / d;
+                float dot = b.dirX * nx + b.dirY * ny;
+                if (dot >= 0f) continue;                    // already leaving
+                b.dirX -= 2f * dot * nx; b.dirY -= 2f * dot * ny;
+                b.waveAmp = 0f; b.turn = 0f; b.homing = 0f; // a ricochet flies straight
+                float push = r - d + 0.01f;
+                b.bx += nx * push; b.by += ny * push; b.x += nx * push; b.y += ny * push;
+            }
+        }
     }
 }

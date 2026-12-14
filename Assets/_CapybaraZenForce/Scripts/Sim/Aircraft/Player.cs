@@ -69,6 +69,7 @@ namespace CapybaraZenForce.Sim
         public float PushX, PushY;          // environmental push accumulated this step
         public float SpeedBoostTime;        // sugar rush etc.
         public float WeaponsJammedTime;     // EMP
+        public float ChilledTime;           // hit by a freeze attack: slower movement
         public bool Focus;
 
         // ---- survivability
