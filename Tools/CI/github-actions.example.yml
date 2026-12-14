@@ -33,6 +33,8 @@ jobs:
           python3 Tools/check_uss_classes.py
           pip install fonttools
           python3 Tools/check_ui_glyphs.py
+      - name: Scene, meta and build-list cross-references
+        run: python3 Tools/check_guids.py
       - name: Meta files, generated scenes and the content manifest are up to date
         run: |
           python3 Tools/gen_meta.py --check

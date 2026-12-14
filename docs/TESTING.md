@@ -14,6 +14,7 @@ suites; it does not restate results.
 | Unity compile check | `Tools/UnityCompileCheck/check.sh` | reference assemblies only | `Scripts/Game`, `GameUrp`, `Editor` and the Unity tests compile against the real Unity API (Editor and player defines) | that the code *runs*; URP calls are checked against hand-copied declarations |
 | Shader static check | `python3 Tools/ShaderCheck/check.py` | no | every shader pass parses and type-checks (glslang HLSL front-end) | that Unity's shader compiler accepts it on every platform |
 | Wiring checks | `Tools/check_sound_ids.py`, `Tools/check_uss_classes.py`, `Tools/check_ui_glyphs.py` | no | sound identifiers, style classes and font glyphs used by the Unity layer exist | that they sound or look right |
+| Asset references | `python3 Tools/check_guids.py` | no | no duplicate GUIDs; every script and object a scene refers to exists; the build list matches the scene files | that Unity imports the hand-written scenes and settings; package GUIDs (render pipeline) |
 | Preview harness | `node Tools/Preview/*.js` | no | what the shader maths and procedural models look like | what the game looks like in Unity (bloom, colour space, draw order) |
 | Edit Mode tests | Unity Test Runner | **yes** | assets import, scenes are wired, models convert, sounds exist | |
 | Play Mode tests | Unity Test Runner | **yes** | the game boots, every screen builds, every mode and world runs | feel, fairness, performance |
@@ -101,6 +102,17 @@ python3 Tools/check_ui_glyphs.py        # needs: pip install fonttools
 
 Checks that every non-ASCII character in the interface's string literals has a glyph in both weights
 of the bundled font, so that no label shows a missing-glyph box.
+
+```bash
+python3 Tools/check_guids.py            # --external lists the package GUIDs it cannot verify
+```
+
+The scenes, settings and `.meta` files were written without an Editor, so nothing has resolved their
+cross-references. This checks from text that no two `.meta` files share a GUID, that every script a
+scene uses is a script in the repository (or one of three known render-pipeline components), that
+local object references inside each scene point at objects the scene defines, and that the build
+list names existing scenes with their own GUIDs. It cannot check the GUIDs that belong to Unity
+packages, and it does not show that Unity will import the files.
 
 ## 4b. Shader check and previews
 

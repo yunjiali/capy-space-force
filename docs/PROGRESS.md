@@ -78,6 +78,7 @@ Each line is a check that was actually run in the implementation session, with i
 | Style classes | `python3 Tools/check_uss_classes.py` | 81 class names used, 84 defined, 0 undefined |
 | Interface glyphs | `python3 Tools/check_ui_glyphs.py` | 0 characters in interface strings missing from the font (217 code points covered) |
 | World scenes | `python3 Tools/gen_world_scenes.py --check` | 0 of 12 out of date |
+| Asset references | `python3 Tools/check_guids.py` | 261 meta files, 18 scenes (6 in the build list), 72 script and 1,620 local references in scenes; 0 problems; 118 package GUIDs cannot be verified without the packages |
 | Content validation | `czf-balance validate` | "Content valid." — aircraft 12, pilots 13, weapons 20, upgrades 154, enemies 204, bosses 24, worlds 12, achievements 44, skins 24 |
 | Manifest | `python3 Tools/gen_manifest.py` then `--check` | regenerated; in step; every scope requirement met; nothing marked production ready |
 | Campaign autopilot | `czf-balance world all` (Orange Fighter, skill 0.80, seeds 1–3, 144 runs) | Easy 36/36, Medium 36/36 and Hard 36/36 cleared; **Impossible 0/36** (see `docs/KNOWN_ISSUES.md`, section B) |

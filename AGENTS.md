@@ -59,11 +59,12 @@ families, 4 game modes. Do not shrink the scope silently; record any shortfall i
     # Compile-check the Unity layer against real Unity reference assemblies (needs UNITY_REF)
     Tools/UnityCompileCheck/check.sh
 
-    # Static checks: shaders (glslang), sound identifiers, style classes, font glyphs
+    # Static checks: shaders (glslang), sound identifiers, style classes, font glyphs, asset GUIDs
     python3 Tools/ShaderCheck/check.py
     python3 Tools/check_sound_ids.py
     python3 Tools/check_uss_classes.py
     python3 Tools/check_ui_glyphs.py       # needs fonttools
+    python3 Tools/check_guids.py           # scene / meta / build-list cross-references
 
     # Keep generated files in step after adding files, worlds or content
     python3 Tools/gen_meta.py
