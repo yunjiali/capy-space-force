@@ -70,6 +70,8 @@ namespace CapybaraZenForce.Game
     /// <summary>Level-up: three (or more) upgrade cards for the player whose turn it is. The simulation is paused while this is open.</summary>
     public sealed class UpgradeScreen : UiScreen
     {
+        public override bool RebuildsOnOrientationChange => true;
+
         public override void Build()
         {
             MissionRunner run = MissionRunner.Current;
@@ -160,6 +162,8 @@ namespace CapybaraZenForce.Game
     /// <summary>Pause: resume, restart, settings, bank (endless modes, between segments) and quit, with the objectives and the current build.</summary>
     public sealed class PauseScreen : UiScreen
     {
+        public override bool RebuildsOnOrientationChange => true;
+
         public override void Build()
         {
             MissionRunner run = MissionRunner.Current;
@@ -221,6 +225,7 @@ namespace CapybaraZenForce.Game
     {
         private readonly bool? _victory;
         public ResultsScreen(bool? victory) { _victory = victory; }
+        public override bool RebuildsOnOrientationChange => true;
 
         public override void Build()
         {

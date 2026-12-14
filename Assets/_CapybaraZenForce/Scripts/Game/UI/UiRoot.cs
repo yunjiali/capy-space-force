@@ -124,11 +124,18 @@ namespace CapybaraZenForce.Game
             int w = Screen.width, h = Screen.height;
             if (!force && w == _lastW && h == _lastH) return;
             _lastW = w; _lastH = h;
+            bool was = Landscape;
             Landscape = w > h;
             _panel.referenceResolution = Landscape ? new Vector2Int(1920, 1080) : new Vector2Int(1080, 1920);
             _panel.match = Landscape ? 1f : 0f;
             Root.EnableInClassList("landscape", Landscape);
             Root.EnableInClassList("portrait", !Landscape);
+            if (force || was == Landscape) return;
+            // The display turned: rebuild the screens that chose their layout when they were built. Bottom first,
+            // so that the top screen ends up holding the focus.
+            _quietUntil = Time.unscaledTime + 0.25f;
+            if (_base != null && _base.RebuildsOnOrientationChange) _base.Refresh();
+            for (int i = 0; i < _stack.Count; i++) if (_stack[i].RebuildsOnOrientationChange) _stack[i].Refresh();
         }
 
         // ---- registry + navigation -------------------------------------------------------------------------------------

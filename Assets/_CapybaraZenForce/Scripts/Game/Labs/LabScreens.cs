@@ -22,8 +22,11 @@ namespace CapybaraZenForce.Game
         private Button _hide;
         private bool _hidden;
 
+        public override bool RebuildsOnOrientationChange => true;
+
         protected void BuildShell(string title)
         {
+            _hidden = false;
             Root.RemoveFromClassList("czf-screen");
             Root.style.flexGrow = 1;
             Root.pickingMode = PickingMode.Ignore;

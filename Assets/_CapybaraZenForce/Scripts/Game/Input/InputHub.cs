@@ -44,6 +44,22 @@ namespace CapybaraZenForce.Game
         public float[] StickSensitivity = { 1f, 1f };
         public bool Enabled = true;
 
+        /// <summary>Where player 1's aircraft is on the gameplay plane; supplied by the mission (finger offset).</summary>
+        public System.Func<Vector2> AircraftWorld;
+        /// <summary>
+        /// How far above a finger the aircraft should sit when the finger lands on it, in world units (0 = off).
+        /// Steering is a relative drag, so the finger normally never covers the aircraft; this only helps when
+        /// a touch starts on top of it. Touch only: a mouse pointer hides nothing.
+        /// </summary>
+        public float FingerOffset;
+        /// <summary>Player 1's touch sensitivity (the simulation scales drags by it; the finger-offset slide allows for that).</summary>
+        public float TouchSensitivity = 1f;
+        private float _liftTime;                 // seconds left of the slide out from under a finger
+        private const float LiftSeconds = 0.4f, LiftSpeed = 9f;
+        private const int MouseId = 1000;
+        /// <summary>What <see cref="BindingLabel"/> returns for an action without a binding on that device.</summary>
+        public const string NoBinding = "—";
+
         /// <summary>Raised when a gamepad in use was disconnected (the mission pauses and says so).</summary>
         public event System.Action<int> ControllerLost;
         /// <summary>Raised when the set of connected gamepads changed in any way (menus refresh their device labels).</summary>
@@ -207,7 +223,7 @@ namespace CapybaraZenForce.Game
                 if (path.StartsWith("<Gamepad>") != gamepad) continue;
                 return action.GetBindingDisplayString(i);
             }
-            return "—";
+            return NoBinding;
         }
 
         /// <summary>Starts an interactive rebind of the first keyboard (or gamepad) binding of an action.</summary>
@@ -265,7 +281,7 @@ namespace CapybaraZenForce.Game
 
         private void UpdatePointer()
         {
-            if (!Enabled || ScreenToWorld == null) { _dragging = false; _pointerId = -1; return; }
+            if (!Enabled || ScreenToWorld == null) { _dragging = false; _pointerId = -1; _liftTime = 0f; return; }
             Vector2 pos = default; bool down = false; int id = -1;
             Touchscreen ts = Touchscreen.current;
             if (ts != null)
@@ -284,19 +300,36 @@ namespace CapybaraZenForce.Game
             if (!down)
             {
                 Mouse m = Mouse.current;
-                if (m != null && m.leftButton.isPressed) { pos = m.position.ReadValue(); down = true; id = 1000; }
+                if (m != null && m.leftButton.isPressed) { pos = m.position.ReadValue(); down = true; id = MouseId; }
             }
-            if (!down) { _dragging = false; _pointerId = -1; return; }
+            if (!down) { _dragging = false; _pointerId = -1; _liftTime = 0f; return; }
             if (_pointerId != id)
             {
                 if (PointerOverUi != null && PointerOverUi(pos)) return;       // a HUD button owns this press
                 _pointerId = id; _lastPointer = pos; _dragging = true;
+                _liftTime = 0f;
+                if (id != MouseId && FingerOffset > 0.01f && AircraftWorld != null)
+                {
+                    // The finger landed on the aircraft (or just above it) and would hide it: slide the aircraft up.
+                    Vector2 finger = ScreenToWorld(pos), craft = AircraftWorld();
+                    if (Mathf.Abs(finger.x - craft.x) < 0.9f && craft.y - finger.y < FingerOffset && finger.y - craft.y < 1.1f) _liftTime = LiftSeconds;
+                }
                 return;
             }
             Vector2 a = ScreenToWorld(_lastPointer), b = ScreenToWorld(pos);
             _dragWorld += b - a;
             _lastPointer = pos;
             _dragging = true;
+            if (_liftTime > 0f && AircraftWorld != null)
+            {
+                // Short and bounded, so it can never fight the player's own steering for long (or push for
+                // ever against the top of the lane).
+                float frame = Time.unscaledDeltaTime;
+                _liftTime -= frame;
+                float need = b.y + FingerOffset - AircraftWorld().y;
+                if (need <= 0.02f) _liftTime = 0f;
+                else _dragWorld.y += Mathf.Min(need, LiftSpeed * frame) / Mathf.Clamp(TouchSensitivity, 0.4f, 2.5f);
+            }
         }
 
         /// <summary>Builds this simulation step's input for one player and clears the per-step latches.</summary>

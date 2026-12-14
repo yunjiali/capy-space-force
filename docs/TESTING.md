@@ -150,7 +150,7 @@ Unity -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults Lo
 | Suite | Covers |
 | --- | --- |
 | `ProjectSetupTests` | every scene in the build list exists and carries a `SceneEntry` |
-| `UnityLayerTests` | every aircraft, pilot, enemy and boss model converts to a Unity mesh; every world has its own backdrop, scenery and music; every sound the game asks for exists; shaders, theme, style sheet and fonts load; each world has its direct-play scene; controls cover every action for both players; quality profiles are ordered |
+| `UnityLayerTests` | every aircraft, pilot, enemy and boss model converts to a Unity mesh; every world has its own backdrop, scenery and music; every sound the game asks for exists; shaders, theme, style sheet and fonts load; each world has its direct-play scene; controls cover every action for both players; quality profiles are ordered; tutorial hints are remembered in the profile and can be brought back |
 
 **Play Mode** (`SmokeTests`): the application boots and persists; every registered screen builds;
 a Campaign mission, a Co-op mission, a Survival run and a Boss Rush run each play (the simulation

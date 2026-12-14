@@ -102,6 +102,14 @@ namespace CapybaraZenForce.Game
             b.ReducedParticles = a.ReducedParticles; b.HighContrastBullets = a.HighContrastBullets; b.ColourBlindMode = a.ColourBlindMode;
             b.LargeText = a.LargeText; b.Vibration = a.Vibration; b.TutorialHints = a.TutorialHints; b.DetailedStats = a.DetailedStats;
             b.LeftHandedTouch = a.LeftHandedTouch; b.LastDifficulty = a.LastDifficulty; b.Fullscreen = a.Fullscreen; b.BindingOverrides = a.BindingOverrides;
+            for (int i = 0; i < a.Players.Length && i < b.Players.Length; i++)
+            {
+                // Assistance belongs to the people playing, not to the progress being wiped.
+                PlayerOptions from = a.Players[i], to = b.Players[i];
+                to.AutoFire = from.AutoFire; to.AutoZen = from.AutoZen; to.AutoSpecial = from.AutoSpecial; to.AimAssist = from.AimAssist;
+                to.BeginnerProtection = from.BeginnerProtection; to.TouchSensitivity = from.TouchSensitivity;
+                to.StickSensitivity = from.StickSensitivity; to.FingerOffset = from.FingerOffset;
+            }
         }
 
         // ---- settings --------------------------------------------------------------------------------------------------
@@ -126,6 +134,8 @@ namespace CapybaraZenForce.Game
             Audio.ApplySettings(s);
             Input.StickSensitivity[0] = s.Players[0].StickSensitivity;
             Input.StickSensitivity[1] = s.Players[1].StickSensitivity;
+            Input.TouchSensitivity = s.Players[0].TouchSensitivity;      // dragging steers player 1 only
+            Input.FingerOffset = s.Players[0].FingerOffset;
             Ui.ApplySettings(s);
             PostFx.Apply(Camera.main);
             SettingsChanged?.Invoke();

@@ -37,6 +37,12 @@ namespace CapybaraZenForce.Game
         }
         /// <summary>Back / cancel was pressed. Return true when handled.</summary>
         public virtual bool OnBack() => false;
+        /// <summary>
+        /// True for screens whose layout is chosen in <see cref="Build"/> from the orientation and which can be
+        /// rebuilt at any time: <see cref="UiRoot"/> refreshes them when the display turns. (Menu screens watch
+        /// the orientation themselves; the HUD adapts through style classes.)
+        /// </summary>
+        public virtual bool RebuildsOnOrientationChange => false;
 
         // ---- element helpers -------------------------------------------------------------------------------------------
         protected static VisualElement El(string classes = null, params VisualElement[] children) => UiKit.El(classes, children);

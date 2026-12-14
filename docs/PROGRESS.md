@@ -108,6 +108,12 @@ player build), anything on a device, any listening test.
   recorded (now stored by `Rewards.Apply` and covered by `ProgressionTests`), an arrow character
   outside the font's coverage was used in the upgrade screen (replaced; `Tools/check_ui_glyphs.py`
   now guards against it), and the saved full-screen setting was not applied at start-up.
+- Two settings were saved and shown but read by nothing (*Finger offset*, *Tutorial hints*). Both
+  are now wired: `InputHub` slides the aircraft out from under a finger that lands on it, and
+  `MissionHints` shows seven one-off tips. Also fixed: mission, results and laboratory screens now
+  rebuild when the display turns; assistance options changed from the pause menu are applied by
+  `MissionRunner`; deleting progress keeps each player's assistance options. All compiled, none
+  seen running.
 - The GitHub connector failed to connect in this environment; plain `git` was used instead. No pull
   request was opened (none was asked for).
 

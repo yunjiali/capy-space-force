@@ -137,6 +137,24 @@ namespace CapybaraZenForce.Tests.EditMode
         }
 
         [Test]
+        public void TutorialHints_AreRememberedInTheProfile_AndCanBeBroughtBack()
+        {
+            Profile profile = new Profile();
+            Assert.AreEqual(MissionHints.Count, MissionHints.Remaining(profile), "a new profile has seen no tips");
+            profile.Seen.Add(MissionHints.Prefix + "move");
+            profile.Seen.Add(MissionHints.Prefix + "zen");
+            profile.Seen.Add("story_intro");
+            Assert.AreEqual(MissionHints.Count - 2, MissionHints.Remaining(profile));
+
+            Profile loaded = Profile.FromJson((Dictionary<string, object>)MiniJson.Parse(MiniJson.Serialize(profile.ToJson())));
+            Assert.AreEqual(MissionHints.Count - 2, MissionHints.Remaining(loaded), "shown tips survive a save and load");
+
+            MissionHints.Reset(loaded);
+            Assert.AreEqual(MissionHints.Count, MissionHints.Remaining(loaded));
+            Assert.IsTrue(loaded.Seen.Contains("story_intro"), "only the tip flags are forgotten");
+        }
+
+        [Test]
         public void PresentationConfig_ProfilesAreOrdered()
         {
             PresentationConfig c = PresentationConfig.Active;

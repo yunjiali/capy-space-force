@@ -31,30 +31,10 @@ namespace CapybaraZenForce.Game
         protected void Apply()
         {
             _dirty = true;
-            App.ApplySettings();
-            ApplyToMission();
+            App.ApplySettings();        // a running mission picks the new options up from MissionRunner
         }
 
         protected void MarkChanged() => _dirty = true;
-
-        /// <summary>
-        /// The simulation copies each player's assistance when a mission starts; pass later changes on so that
-        /// switching auto-fire on from the pause menu works straight away.
-        /// </summary>
-        private void ApplyToMission()
-        {
-            MissionRunner run = MissionRunner.Current;
-            if (run == null || run.Sim == null) return;
-            Player[] players = run.Sim.Players;
-            for (int i = 0; i < players.Length && i < Settings.Players.Length; i++)
-            {
-                PlayerSetup setup = players[i].Setup;
-                if (setup == null) continue;
-                PlayerOptions o = Settings.Players[i];
-                setup.AutoFire = o.AutoFire; setup.AutoZen = o.AutoZen; setup.AutoSpecial = o.AutoSpecial; setup.AimAssist = o.AimAssist;
-                setup.TouchSensitivity = o.TouchSensitivity;
-            }
-        }
 
         private void Persist()
         {
@@ -155,7 +135,19 @@ namespace CapybaraZenForce.Game
 
             VisualElement game = Section(_list, "Game");
             game.Add(Explain(UiKit.Toggle(Ui, "Vibration", s.Vibration, on => { s.Vibration = on; Apply(); }), "Gamepad rumble and phone vibration."));
-            game.Add(Explain(UiKit.Toggle(Ui, "Tutorial hints", s.TutorialHints, on => { s.TutorialHints = on; Apply(); }), "Short tips while you are learning to fly."));
+            int tipsLeft = MissionHints.Remaining(Profile);
+            game.Add(Explain(UiKit.Toggle(Ui, "Tutorial hints", s.TutorialHints, on => { s.TutorialHints = on; Apply(); }),
+                "Short tips the first time something new happens in a mission. " + (tipsLeft == 0 ? "You have seen them all." : "Each one appears once.")));
+            if (tipsLeft < MissionHints.Count)
+                game.Add(Btn("Show the hints again", () =>
+                {
+                    MissionHints.Reset(Profile);
+                    s.TutorialHints = true;
+                    FocusKey = null;
+                    Apply();
+                    Ui.Notify("The hints will appear again.");
+                    Refresh();
+                }, "czf-button--small czf-button--ghost"));
             game.Add(Explain(UiKit.Toggle(Ui, "Detailed upgrade statistics", s.DetailedStats, on => { s.DetailedStats = on; Apply(); }),
                 "Upgrade cards also list their exact numbers."));
 
@@ -207,7 +199,7 @@ namespace CapybaraZenForce.Game
             panel.Add(Explain(UiKit.SliderRow(Ui, "Touch sensitivity", o.TouchSensitivity, 0.4f, 2.5f, v => { o.TouchSensitivity = v; Apply(); }, Factor),
                 "How far the aircraft travels when you drag a finger or the mouse."));
             panel.Add(Explain(UiKit.SliderRow(Ui, "Finger offset", o.FingerOffset, 0f, 2.5f, v => { o.FingerOffset = v; Apply(); }, Plain),
-                "How far above your finger the aircraft sits, so your hand does not hide it."));
+                "When your finger lands on the aircraft, it slides this far above your finger so your hand does not hide it. 0 switches this off."));
         }
 
         // ---- controls --------------------------------------------------------------------------------------------------

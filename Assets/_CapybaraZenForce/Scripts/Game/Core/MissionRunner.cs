@@ -32,6 +32,7 @@ namespace CapybaraZenForce.Game
         private float _accumulator;
         private float _endTimer;
         private bool _rewardsApplied;
+        private MissionHints _hints;
 
         public void Begin(GameApp app, MissionRequest request)
         {
@@ -60,7 +61,9 @@ namespace CapybaraZenForce.Game
             BeamSkinDef skin = Content.BeamSkin(profile.SelectedBeamSkin);
             for (int i = 0; i < Sim.Players.Length; i++) View.SetBeamSkin(i, skin != null ? skin.HueShift : 0f);
             app.Input.ScreenToWorld = View.Rig.ScreenToWorld;
+            app.Input.AircraftWorld = AircraftWorld;
             app.Input.Enabled = true;
+            _hints = new MissionHints(app, Sim);
             app.SettingsChanged += OnSettingsChanged;
             app.AppPaused += OnAppPaused;
             app.Input.ControllerLost += OnControllerLost;
@@ -106,7 +109,32 @@ namespace CapybaraZenForce.Game
             }
         }
 
-        private void OnSettingsChanged() => View?.ApplySettings(App.Settings);
+        private Vector2 AircraftWorld() => Sim != null ? new Vector2(Sim.Players[0].X, Sim.Players[0].Y) : Vector2.zero;
+
+        private void OnSettingsChanged()
+        {
+            View?.ApplySettings(App.Settings);
+            ApplyPlayerOptions();
+        }
+
+        /// <summary>
+        /// The simulation copies each player's assistance when a mission starts; pass later changes on, so that
+        /// switching auto-fire on from the pause menu works straight away. (Beginner protection sets the
+        /// starting shields and therefore applies from the next mission.)
+        /// </summary>
+        private void ApplyPlayerOptions()
+        {
+            if (Sim == null) return;
+            GameSettings s = App.Settings;
+            for (int i = 0; i < Sim.Players.Length && i < s.Players.Length; i++)
+            {
+                PlayerSetup setup = Sim.Players[i].Setup;
+                if (setup == null) continue;
+                PlayerOptions o = s.Players[i];
+                setup.AutoFire = o.AutoFire; setup.AutoZen = o.AutoZen; setup.AutoSpecial = o.AutoSpecial; setup.AimAssist = o.AimAssist;
+                setup.TouchSensitivity = o.TouchSensitivity;
+            }
+        }
 
         private void OnAppPaused()
         {
@@ -127,7 +155,7 @@ namespace CapybaraZenForce.Game
                 App.SettingsChanged -= OnSettingsChanged;
                 App.AppPaused -= OnAppPaused;
                 if (App.Input != null) App.Input.ControllerLost -= OnControllerLost;
-                if (App.Input != null) { App.Input.ScreenToWorld = null; App.Input.PointerOverUi = null; }
+                if (App.Input != null) { App.Input.ScreenToWorld = null; App.Input.PointerOverUi = null; App.Input.AircraftWorld = null; }
                 App.Audio?.StopAllLoops();
             }
             View?.Dispose();
@@ -246,6 +274,7 @@ namespace CapybaraZenForce.Game
                 if (_accumulator > Field.Dt * 4f) _accumulator = 0f;      // could not keep up: drop time rather than spiral
                 _watch.Stop();
                 SimMilliseconds = _watch.Elapsed.TotalMilliseconds;
+                if (State == MissionState.Playing) _hints?.Tick(dt);
 
                 if (Sim.Finished)
                 {

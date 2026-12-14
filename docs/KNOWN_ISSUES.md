@@ -84,18 +84,19 @@ Until someone opens it in Unity 6000.3.28f1, all of the following are unknown:
 10. Music rendering speed was measured only on a desktop-class .NET runtime (27× real time or more);
     Unity's Mono / IL2CPP and phone CPUs are unmeasured.
 
-11. **Settings and menu gaps** (found while writing the menus; none seen on screen yet):
-    - *Finger offset* and *Tutorial hints* are saved and shown in Settings but nothing reads them:
-      touch steering is a relative drag, and there is no hint system beyond the loading-screen tip.
+11. **Settings and menu limits** (none of this has been seen on screen yet):
+    - *Finger offset* only acts when a touch lands on the aircraft: the aircraft then slides up to sit
+      that far above the finger (`InputHub`, at most 0.4 s). Steering stays a relative drag. Whether
+      the slide feels helpful or intrusive needs a phone; setting it to 0 switches it off.
+    - *Tutorial hints* are seven one-off HUD messages (`MissionHints`): steering, the Special,
+      grazing, Zen Mode, focus, the first hit and the first boss. They follow player 1 only, and
+      there is no guided tutorial mission.
     - Only Fire, Special, Zen and Focus can be rebound; Move and Pause are listed read-only.
       `InputHub.Rebind` does not restrict the device or time out by itself (the settings screen
       reverts a wrong-device binding and cancels after eight seconds).
-    - Touch sensitivity applies to player 1 only (touch steers only the first aircraft).
-    - Changing beginner protection during a mission takes effect from the next mission; other
-      assistance options are pushed into the running mission by the settings screen rather than by
-      `MissionRunner`.
-    - `UiRoot` does not rebuild the current screen when the orientation changes; menu screens
-      rebuild themselves, mission screens do not.
+    - Touch steering, touch sensitivity and finger offset apply to player 1 only.
+    - Changing beginner protection during a mission takes effect from the next mission (it sets the
+      starting shields). The other assistance options apply at once.
     - Pilots are cosmetic: they have no gameplay effect. Survival and Co-op have no unlock
       condition; only Boss Rush sets are gated by progress.
 
