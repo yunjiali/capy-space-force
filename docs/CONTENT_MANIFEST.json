@@ -1,0 +1,6197 @@
+{
+ "title": "CAPYBARA Space Force — content manifest",
+ "generatedBy": "Tools/gen_manifest.py from `czf-balance catalogue`; do not edit by hand",
+ "vocabulary": [
+  "Not started",
+  "Prototype",
+  "Implemented",
+  "Compiled",
+  "Tested",
+  "Visually verified",
+  "Production ready"
+ ],
+ "verification": {
+  "sim-tests": "dotnet test Tools/SimTests/SimTests.sln (engine-free suites; see docs/TESTING.md and docs/PROGRESS.md for the last run)",
+  "unity-compile": "Tools/UnityCompileCheck/check.sh: compiled against Unity 6000.3.28f1 reference assemblies. Never run in a Unity Editor.",
+  "shader-check": "Tools/ShaderCheck/check.py: parsed and type-checked by glslang. Never compiled by Unity.",
+  "preview": "Looked at in the preview harness (Tools/Preview, headless software WebGL). Not Unity output.",
+  "unity-editor": "Opened, imported, run or built in a licensed Unity Editor.",
+  "none": "Written only; no check has been run."
+ },
+ "productionReady": false,
+ "statement": "Nothing in this project is Production ready or Visually verified in Unity. No Unity Editor, GPU or platform SDK was available: no scene has been opened, no Unity test executed, no build made, no performance measured.",
+ "scope": [
+  {
+   "item": "aircraft",
+   "required": 12,
+   "actual": 12,
+   "met": true
+  },
+  {
+   "item": "worlds",
+   "required": 12,
+   "actual": 12,
+   "met": true
+  },
+  {
+   "item": "bosses",
+   "required": 24,
+   "actual": 24,
+   "met": true
+  },
+  {
+   "item": "primaryWeapons",
+   "required": 12,
+   "actual": 12,
+   "met": true
+  },
+  {
+   "item": "secondaryWeapons",
+   "required": 8,
+   "actual": 8,
+   "met": true
+  },
+  {
+   "item": "premiumBeams",
+   "required": 8,
+   "actual": 8,
+   "met": true
+  },
+  {
+   "item": "upgrades",
+   "required": 120,
+   "actual": 154,
+   "met": true
+  },
+  {
+   "item": "primaryUpgrades",
+   "required": 60,
+   "actual": 60,
+   "met": true
+  },
+  {
+   "item": "secondaryUpgrades",
+   "required": 24,
+   "actual": 24,
+   "met": true
+  },
+  {
+   "item": "perks",
+   "required": 24,
+   "actual": 25,
+   "met": true
+  },
+  {
+   "item": "synergies",
+   "required": 12,
+   "actual": 12,
+   "met": true
+  },
+  {
+   "item": "evolutions",
+   "required": 12,
+   "actual": 12,
+   "met": true
+  },
+  {
+   "item": "modes",
+   "required": 4,
+   "actual": 4,
+   "met": true
+  }
+ ],
+ "systems": [
+  {
+   "id": "sim_core",
+   "name": "Deterministic fixed-step simulation",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "DeterminismTests, MissionTests"
+  },
+  {
+   "id": "projectiles",
+   "name": "Pooled projectile simulation (hostile bullets, player shots)",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "MissionTests.StressScene_HoldsThousandsOfBullets_WithoutDroppingAny, SimulationStep_DoesNotAllocate_InSteadyState"
+  },
+  {
+   "id": "weapons",
+   "name": "12 primary + 8 secondary weapon families",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "WeaponTests"
+  },
+  {
+   "id": "beam_rules",
+   "name": "Beam weapon life cycle (charge, release, expansion, sustain, dissipation)",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "WeaponTests.BeamWeapons_ReportTheirLifecycle"
+  },
+  {
+   "id": "beam_vfx",
+   "name": "Eight premium multi-layer beam shaders + particles",
+   "state": "Compiled",
+   "how": "shader-check",
+   "note": "Also inspected in the preview harness (docs/preview/beams). Not yet seen in Unity: not \"Visually verified\"."
+  },
+  {
+   "id": "upgrades",
+   "name": "Roguelite upgrades, synergies and evolutions",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "UpgradeTests"
+  },
+  {
+   "id": "zen",
+   "name": "Zen gauge, graze, Zen Mode, Zen Nova Cannon",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "WeaponTests.ZenMode_PurifiesBullets_AndEnds"
+  },
+  {
+   "id": "campaign",
+   "name": "Campaign: 12 worlds, 24 bosses, objectives",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "MissionTests, BossTests, MechanicsTests"
+  },
+  {
+   "id": "survival",
+   "name": "Survival mode",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "MissionTests.Survival_RunsEscalate_AndCanBeBanked"
+  },
+  {
+   "id": "boss_rush",
+   "name": "Boss Rush mode",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "MissionTests.BossRush_FightsTheRequestedBossesInOrder, ProgressionTests"
+  },
+  {
+   "id": "coop",
+   "name": "Two-player local co-op",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "MissionTests.Coop_*; two physical controllers never tried"
+  },
+  {
+   "id": "difficulty",
+   "name": "Four difficulties (8 / 5 / 3 / 1 hearts)",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "MissionTests.PlayerHealth_MatchesTheDifficultyTable, Difficulty_ChangesPatterns_NotOnlyHealth"
+  },
+  {
+   "id": "progression",
+   "name": "Hangar, permanent progression, currencies, achievements",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "ProgressionTests"
+  },
+  {
+   "id": "save",
+   "name": "Versioned, atomic, checksummed saves with backup and migration",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "ProgressionTests"
+  },
+  {
+   "id": "models",
+   "name": "Procedural 3D model library",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "ProceduralModelTests; renders inspected in the preview harness only"
+  },
+  {
+   "id": "audio_synth",
+   "name": "Procedural sound effects and music",
+   "state": "Tested",
+   "how": "sim-tests",
+   "note": "AudioSynthTests check signals, not how it sounds; never auditioned"
+  },
+  {
+   "id": "rendering",
+   "name": "Unity rendering: batched quads, toon models, backdrops, camera",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": ""
+  },
+  {
+   "id": "postfx",
+   "name": "URP bloom + tonemapping backend",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": "Compiled against hand-copied URP declarations (UrpStubs), not the URP assemblies"
+  },
+  {
+   "id": "ui",
+   "name": "UI Toolkit screens (HUD, mission flow, menus, hangar, settings)",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": "Never displayed"
+  },
+  {
+   "id": "input",
+   "name": "Input System: keyboard + mouse, gamepads, touch, rebinding, controller loss",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": ""
+  },
+  {
+   "id": "audio_runtime",
+   "name": "AudioManager (clip cache, pooled sources, music cross-fade)",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": ""
+  },
+  {
+   "id": "accessibility",
+   "name": "Accessibility options",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": "Settings round-trip is Tested (ProgressionTests); their effect on screen is not verified"
+  },
+  {
+   "id": "beam_lab",
+   "name": "BeamLab scene and controls",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": ""
+  },
+  {
+   "id": "stress_test",
+   "name": "CombatStressTest scene and live metrics",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": "No measurement has been taken on any device"
+  },
+  {
+   "id": "quality",
+   "name": "Three quality profiles",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": "URP assets written by hand; never imported"
+  },
+  {
+   "id": "platform",
+   "name": "Platform abstraction (offline implementation)",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": "No store or console integration is included"
+  },
+  {
+   "id": "editor_automation",
+   "name": "ProjectBuilder (Build Game Content) and BuildAutomation",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": "Never executed"
+  },
+  {
+   "id": "unity_tests",
+   "name": "Unity Edit Mode + Play Mode tests",
+   "state": "Compiled",
+   "how": "unity-compile",
+   "note": "Never executed"
+  },
+  {
+   "id": "scenes",
+   "name": "Scenes, project settings, URP assets, .meta files",
+   "state": "Implemented",
+   "how": "none",
+   "note": "Written as YAML without an Editor; Unity has never imported them"
+  },
+  {
+   "id": "build_windows",
+   "name": "Windows build",
+   "state": "Not started",
+   "how": "none",
+   "note": "Entry point written; no build attempted"
+  },
+  {
+   "id": "build_android",
+   "name": "Android build",
+   "state": "Not started",
+   "how": "none",
+   "note": "Entry point written; no build attempted"
+  },
+  {
+   "id": "build_ios",
+   "name": "iOS build",
+   "state": "Not started",
+   "how": "none",
+   "note": "Entry point written; needs macOS + Xcode; no build attempted"
+  },
+  {
+   "id": "build_switch",
+   "name": "Nintendo Switch build",
+   "state": "Not started",
+   "how": "none",
+   "note": "Needs official Nintendo developer access; no build attempted"
+  }
+ ],
+ "modes": [
+  {
+   "id": "campaign",
+   "name": "Campaign",
+   "state": "Compiled",
+   "rules": {
+    "state": "Tested",
+    "how": "sim-tests",
+    "note": ""
+   },
+   "unity": {
+    "state": "Compiled",
+    "how": "unity-compile",
+    "note": ""
+   }
+  },
+  {
+   "id": "survival",
+   "name": "Survival",
+   "state": "Compiled",
+   "rules": {
+    "state": "Tested",
+    "how": "sim-tests",
+    "note": ""
+   },
+   "unity": {
+    "state": "Compiled",
+    "how": "unity-compile",
+    "note": ""
+   }
+  },
+  {
+   "id": "coop",
+   "name": "Co-op (two players, local)",
+   "state": "Compiled",
+   "rules": {
+    "state": "Tested",
+    "how": "sim-tests",
+    "note": ""
+   },
+   "unity": {
+    "state": "Compiled",
+    "how": "unity-compile",
+    "note": ""
+   }
+  },
+  {
+   "id": "boss_rush",
+   "name": "Boss Rush",
+   "state": "Compiled",
+   "rules": {
+    "state": "Tested",
+    "how": "sim-tests",
+    "note": ""
+   },
+   "unity": {
+    "state": "Compiled",
+    "how": "unity-compile",
+    "note": ""
+   }
+  }
+ ],
+ "otherCounts": {
+  "pilots": 13,
+  "enemies": 204,
+  "achievements": 44,
+  "skins": 24,
+  "beamSkins": 4,
+  "modifiers": 6,
+  "rushSets": 8
+ },
+ "aircraft": [
+  {
+   "id": "orange_fighter",
+   "name": "Orange Fighter",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 60,
+   "fireRate": 60,
+   "mobility": 60,
+   "defence": 60,
+   "special": 60,
+   "total": 300,
+   "primary": "orange_vulcan",
+   "specialAbility": "Orange Burst",
+   "unlockCost": 0,
+   "unlockWorld": "",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "bamboo_storm",
+   "name": "Bamboo Storm",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 45,
+   "fireRate": 85,
+   "mobility": 75,
+   "defence": 45,
+   "special": 50,
+   "total": 300,
+   "primary": "bamboo_burst",
+   "specialAbility": "Bamboo Bullet Storm",
+   "unlockCost": 450,
+   "unlockWorld": "emerald_amazon",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "coconut_bomber",
+   "name": "Coconut Bomber",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 85,
+   "fireRate": 35,
+   "mobility": 40,
+   "defence": 70,
+   "special": 70,
+   "total": 300,
+   "primary": "coconut_mortar",
+   "specialAbility": "Tropical Carpet Bomb",
+   "unlockCost": 300,
+   "unlockWorld": "orange_island",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "bubble_guardian",
+   "name": "Bubble Guardian",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 40,
+   "fireRate": 50,
+   "mobility": 45,
+   "defence": 90,
+   "special": 75,
+   "total": 300,
+   "primary": "bubble_blaster",
+   "specialAbility": "Guardian Bubble Dome",
+   "unlockCost": 700,
+   "unlockWorld": "ocean_of_dreams",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "thunder_cappy",
+   "name": "Thunder Cappy",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 60,
+   "fireRate": 75,
+   "mobility": 70,
+   "defence": 40,
+   "special": 55,
+   "total": 300,
+   "primary": "arc_lightning",
+   "specialAbility": "Thunder Overload",
+   "unlockCost": 1000,
+   "unlockWorld": "cyber_city",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "rainbow_phantom",
+   "name": "Rainbow Phantom",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 45,
+   "fireRate": 60,
+   "mobility": 90,
+   "defence": 35,
+   "special": 70,
+   "total": 300,
+   "primary": "prism_needle",
+   "specialAbility": "Rainbow Dash",
+   "unlockCost": 600,
+   "unlockWorld": "candy_cosmos",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "frost_glider",
+   "name": "Frost Glider",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 55,
+   "fireRate": 50,
+   "mobility": 70,
+   "defence": 65,
+   "special": 60,
+   "total": 300,
+   "primary": "frost_ray",
+   "specialAbility": "Absolute Zero",
+   "unlockCost": 800,
+   "unlockWorld": "frost_kingdom",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "phoenix_rider",
+   "name": "Phoenix Rider",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 80,
+   "fireRate": 60,
+   "mobility": 55,
+   "defence": 35,
+   "special": 70,
+   "total": 300,
+   "primary": "phoenix_inferno",
+   "specialAbility": "Phoenix Ascension",
+   "unlockCost": 900,
+   "unlockWorld": "volcano_realm",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "nebula_voyager",
+   "name": "Nebula Voyager",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 75,
+   "fireRate": 40,
+   "mobility": 55,
+   "defence": 45,
+   "special": 85,
+   "total": 300,
+   "primary": "mystic_void",
+   "specialAbility": "Cosmic Singularity",
+   "unlockCost": 1300,
+   "unlockWorld": "gravity_galaxy",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "forest_spirit",
+   "name": "Forest Spirit",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 50,
+   "fireRate": 55,
+   "mobility": 60,
+   "defence": 65,
+   "special": 70,
+   "total": 300,
+   "primary": "verdant_pulse",
+   "specialAbility": "Emerald Sanctuary",
+   "unlockCost": 950,
+   "unlockWorld": "sky_temple",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "dream_weaver",
+   "name": "Dream Weaver",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 40,
+   "fireRate": 55,
+   "mobility": 75,
+   "defence": 45,
+   "special": 85,
+   "total": 300,
+   "primary": "star_seeker",
+   "specialAbility": "Dreamscape Shift",
+   "unlockCost": 1400,
+   "unlockWorld": "dream_wonderland",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "solar_emperor",
+   "name": "Solar Emperor",
+   "state": "Compiled",
+   "productionReady": false,
+   "attack": 75,
+   "fireRate": 45,
+   "mobility": 35,
+   "defence": 65,
+   "special": 80,
+   "total": 300,
+   "primary": "solar_lance",
+   "specialAbility": "Solar Dominion",
+   "unlockCost": 1200,
+   "unlockWorld": "asteroid_frontier",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  }
+ ],
+ "pilots": [
+  {
+   "id": "classic_orange",
+   "name": "Clementine",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "bamboo_scout",
+   "name": "Bao",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "coconut_chief",
+   "name": "Coco",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "bubble_medic",
+   "name": "Bubbles",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "thunder_ace",
+   "name": "Sparky",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "rainbow_dancer",
+   "name": "Iris",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "frost_sage",
+   "name": "Snowdrop",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "phoenix_daredevil",
+   "name": "Ember",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "nebula_dreamer",
+   "name": "Nova",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "forest_gardener",
+   "name": "Clover",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "dream_weaver",
+   "name": "Luna",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "solar_monarch",
+   "name": "Sol",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "golden_guardian",
+   "name": "Marigold",
+   "state": "Compiled",
+   "productionReady": false,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  }
+ ],
+ "weapons": [
+  {
+   "id": "orange_vulcan",
+   "name": "Orange Vulcan",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": false,
+   "upgrades": 5,
+   "evolution": "Citrus Cyclone",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "bamboo_burst",
+   "name": "Bamboo Burst",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": false,
+   "upgrades": 5,
+   "evolution": "Bamboo Forest",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "coconut_mortar",
+   "name": "Coconut Mortar",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": false,
+   "upgrades": 5,
+   "evolution": "Tropical Thunder Nut",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "bubble_blaster",
+   "name": "Bubble Blaster",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": false,
+   "upgrades": 5,
+   "evolution": "Tidal Bubble",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "star_seeker",
+   "name": "Star Seeker",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": false,
+   "upgrades": 5,
+   "evolution": "Supernova Swarm",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "solar_lance",
+   "name": "Solar Lance",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": true,
+   "upgrades": 5,
+   "evolution": "Solar Eruption",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "arc_lightning",
+   "name": "Arc Lightning",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": true,
+   "upgrades": 5,
+   "evolution": "Storm Network",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "mystic_void",
+   "name": "Mystic Void",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": true,
+   "upgrades": 5,
+   "evolution": "Singularity",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "frost_ray",
+   "name": "Frost Ray",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": true,
+   "upgrades": 5,
+   "evolution": "Absolute Glacier",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "verdant_pulse",
+   "name": "Verdant Pulse",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": true,
+   "upgrades": 5,
+   "evolution": "World Tree",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "phoenix_inferno",
+   "name": "Phoenix Inferno",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": true,
+   "upgrades": 5,
+   "evolution": "Phoenix Form",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "prism_needle",
+   "name": "Prism Needle",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Primary",
+   "beam": true,
+   "upgrades": 5,
+   "evolution": "Kaleidoscope",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "homing_missiles",
+   "name": "Homing Missiles",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Secondary",
+   "beam": false,
+   "upgrades": 3,
+   "evolution": "",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "orbiting_blades",
+   "name": "Orbiting Energy Blades",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Secondary",
+   "beam": false,
+   "upgrades": 3,
+   "evolution": "",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "companion_drones",
+   "name": "Companion Drones",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Secondary",
+   "beam": false,
+   "upgrades": 3,
+   "evolution": "",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "gravity_orbs",
+   "name": "Gravity Orbs",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Secondary",
+   "beam": false,
+   "upgrades": 3,
+   "evolution": "",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "frost_mines",
+   "name": "Frost Mines",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Secondary",
+   "beam": false,
+   "upgrades": 3,
+   "evolution": "",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "thunder_satellites",
+   "name": "Thunder Satellites",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Secondary",
+   "beam": false,
+   "upgrades": 3,
+   "evolution": "",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "star_bombs",
+   "name": "Bouncing Star Bombs",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Secondary",
+   "beam": false,
+   "upgrades": 3,
+   "evolution": "",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "orange_shield",
+   "name": "Orange Shield Emitters",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Secondary",
+   "beam": false,
+   "upgrades": 3,
+   "evolution": "",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  },
+  {
+   "id": "zen_nova_cannon",
+   "name": "Zen Nova Cannon",
+   "state": "Compiled",
+   "productionReady": false,
+   "slot": "Zen Mode",
+   "beam": true,
+   "upgrades": 0,
+   "evolution": "",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Shot shapes and beams inspected in the preview harness only."
+    }
+   }
+  }
+ ],
+ "upgrades": [
+  {
+   "id": "vulcan_twin",
+   "name": "Twin Squeezers",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "orange_vulcan",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "vulcan_zest",
+   "name": "Zest Rounds",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "orange_vulcan",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "vulcan_peel",
+   "name": "Peel Spread",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "orange_vulcan",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "vulcan_pulp",
+   "name": "Pulp Bombs",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "orange_vulcan",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "vulcan_overjuice",
+   "name": "Overjuiced",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "orange_vulcan",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "vulcan_evo",
+   "name": "Citrus Cyclone",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "orange_vulcan",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bamboo_grove",
+   "name": "Wider Grove",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "bamboo_burst",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bamboo_sharp",
+   "name": "Sharpened Tips",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "bamboo_burst",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bamboo_rear",
+   "name": "Rear Guard",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "bamboo_burst",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bamboo_splinter",
+   "name": "Splinter Shot",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "bamboo_burst",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bamboo_rapid",
+   "name": "Rapid Growth",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "bamboo_burst",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bamboo_evo",
+   "name": "Bamboo Forest",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "bamboo_burst",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "coconut_cluster",
+   "name": "Cluster Coconuts",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "coconut_mortar",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "coconut_big",
+   "name": "Jumbo Shells",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "coconut_mortar",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "coconut_double",
+   "name": "Double Lob",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "coconut_mortar",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "coconut_milk",
+   "name": "Coconut Milk",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "coconut_mortar",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "coconut_bounce",
+   "name": "Bouncing Shells",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "coconut_mortar",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "coconut_evo",
+   "name": "Tropical Thunder Nut",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "coconut_mortar",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bubble_big",
+   "name": "Big Bubbles",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "bubble_blaster",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bubble_bounce",
+   "name": "Rubber Bubbles",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "bubble_blaster",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bubble_foam",
+   "name": "Foam Spray",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "bubble_blaster",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bubble_pop",
+   "name": "Pop Rocks",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "bubble_blaster",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bubble_soap",
+   "name": "Soap Film",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "bubble_blaster",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bubble_evo",
+   "name": "Tidal Bubble",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "bubble_blaster",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "star_more",
+   "name": "Constellation",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "star_seeker",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "star_nova",
+   "name": "Nova Tips",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "star_seeker",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "star_comet",
+   "name": "Comet Tails",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "star_seeker",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "star_orbit",
+   "name": "Gravity Assist",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "star_seeker",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "star_wish",
+   "name": "Wishing Star",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "star_seeker",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "star_evo",
+   "name": "Supernova Swarm",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "star_seeker",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "solar_pierce",
+   "name": "Piercing Light",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "solar_lance",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "solar_twin",
+   "name": "Twin Streams",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "solar_lance",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "solar_rings",
+   "name": "Solar Rings",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "solar_lance",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "solar_flare",
+   "name": "Impact Flares",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "solar_lance",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "solar_focus",
+   "name": "Sun Focus",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "solar_lance",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "solar_evo",
+   "name": "Solar Eruption",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "solar_lance",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "arc_chain",
+   "name": "Longer Chains",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "arc_lightning",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "arc_fork",
+   "name": "Forked Strike",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "arc_lightning",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "arc_static",
+   "name": "Static Field",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "arc_lightning",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "arc_overcharge",
+   "name": "Overcharge",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "arc_lightning",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "arc_ball",
+   "name": "Ball Lightning",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "arc_lightning",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "arc_evo",
+   "name": "Storm Network",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "arc_lightning",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "void_pull",
+   "name": "Event Horizon",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "mystic_void",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "void_orbs",
+   "name": "Void Orbs",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "mystic_void",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "void_rift",
+   "name": "Rift Edge",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "mystic_void",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "void_collapse",
+   "name": "Collapse",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "mystic_void",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "void_helix",
+   "name": "Helix Strands",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "mystic_void",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "void_evo",
+   "name": "Singularity",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "mystic_void",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "frost_deep",
+   "name": "Deep Freeze",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "frost_ray",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "frost_shatter",
+   "name": "Shatter",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "frost_ray",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "frost_wide",
+   "name": "Frost Field",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "frost_ray",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "frost_crystal",
+   "name": "Crystal Lances",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "frost_ray",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "frost_aura",
+   "name": "Cold Aura",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "frost_ray",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "frost_evo",
+   "name": "Absolute Glacier",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "frost_ray",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "verdant_leech",
+   "name": "Life Leech",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "verdant_pulse",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "verdant_seeds",
+   "name": "Seed Pods",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "verdant_pulse",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "verdant_helix",
+   "name": "Twin Helix",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "verdant_pulse",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "verdant_bloom",
+   "name": "Bloom",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "verdant_pulse",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "verdant_tempo",
+   "name": "Quick Tempo",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "verdant_pulse",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "verdant_evo",
+   "name": "World Tree",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "verdant_pulse",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "phoenix_wildfire",
+   "name": "Wildfire",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "phoenix_inferno",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "phoenix_blast",
+   "name": "Fire Blast",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "phoenix_inferno",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "phoenix_wings",
+   "name": "Flame Wings",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "phoenix_inferno",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "phoenix_ember",
+   "name": "Ember Shower",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "phoenix_inferno",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "phoenix_heat",
+   "name": "Rising Heat",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "phoenix_inferno",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "phoenix_evo",
+   "name": "Phoenix Form",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "phoenix_inferno",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "prism_refract",
+   "name": "Refraction",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "prism_needle",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "prism_pulse",
+   "name": "Precision Pulse",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "prism_needle",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "prism_facet",
+   "name": "Critical Facets",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "prism_needle",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "prism_through",
+   "name": "Penetrating Light",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Common",
+   "weapon": "prism_needle",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "prism_spectrum",
+   "name": "Spectrum",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Primary",
+   "rarity": "Rare",
+   "weapon": "prism_needle",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "prism_evo",
+   "name": "Kaleidoscope",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Evolution",
+   "rarity": "Legendary",
+   "weapon": "prism_needle",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "equip_missiles",
+   "name": "Homing Missiles",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "NewSecondary",
+   "rarity": "Rare",
+   "weapon": "homing_missiles",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "missile_salvo",
+   "name": "Bigger Salvo",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "homing_missiles",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "missile_warhead",
+   "name": "Heavy Warheads",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "homing_missiles",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "missile_swarm",
+   "name": "Swarm Split",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Rare",
+   "weapon": "homing_missiles",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "equip_blades",
+   "name": "Orbiting Energy Blades",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "NewSecondary",
+   "rarity": "Rare",
+   "weapon": "orbiting_blades",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "blade_count",
+   "name": "Extra Blade",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "orbiting_blades",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "blade_reach",
+   "name": "Wide Orbit",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "orbiting_blades",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "blade_deflect",
+   "name": "Deflecting Edge",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Rare",
+   "weapon": "orbiting_blades",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "equip_drones",
+   "name": "Companion Drones",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "NewSecondary",
+   "rarity": "Rare",
+   "weapon": "companion_drones",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "drone_count",
+   "name": "Extra Drone",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "companion_drones",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "drone_laser",
+   "name": "Laser Drones",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Rare",
+   "weapon": "companion_drones",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "drone_guard",
+   "name": "Guard Protocol",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "companion_drones",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "equip_gravity",
+   "name": "Gravity Orbs",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "NewSecondary",
+   "rarity": "Rare",
+   "weapon": "gravity_orbs",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "gravity_mass",
+   "name": "Heavier Orbs",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "gravity_orbs",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "gravity_crush",
+   "name": "Crushing Collapse",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "gravity_orbs",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "gravity_bullets",
+   "name": "Bullet Sink",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Rare",
+   "weapon": "gravity_orbs",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "equip_mines",
+   "name": "Frost Mines",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "NewSecondary",
+   "rarity": "Rare",
+   "weapon": "frost_mines",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "mine_cluster",
+   "name": "Mine Cluster",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "frost_mines",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "mine_freeze",
+   "name": "Flash Freeze",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Rare",
+   "weapon": "frost_mines",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "mine_field",
+   "name": "Lingering Frost",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "frost_mines",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "equip_satellites",
+   "name": "Thunder Satellites",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "NewSecondary",
+   "rarity": "Rare",
+   "weapon": "thunder_satellites",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "sat_count",
+   "name": "Extra Satellite",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "thunder_satellites",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "sat_chain",
+   "name": "Chain Relay",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "thunder_satellites",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "sat_storm",
+   "name": "Storm Burst",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Rare",
+   "weapon": "thunder_satellites",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "equip_starbombs",
+   "name": "Bouncing Star Bombs",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "NewSecondary",
+   "rarity": "Rare",
+   "weapon": "star_bombs",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "starbomb_bounce",
+   "name": "Super Bounce",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "star_bombs",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "starbomb_split",
+   "name": "Twin Stars",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Rare",
+   "weapon": "star_bombs",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "starbomb_big",
+   "name": "Big Bang",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "star_bombs",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "equip_shield",
+   "name": "Orange Shield Emitters",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "NewSecondary",
+   "rarity": "Rare",
+   "weapon": "orange_shield",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "shield_fast",
+   "name": "Rapid Recharge",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "orange_shield",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "shield_nova",
+   "name": "Shield Nova",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Common",
+   "weapon": "orange_shield",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "shield_reflect",
+   "name": "Reflective Peel",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Secondary",
+   "rarity": "Rare",
+   "weapon": "orange_shield",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_fire_rate",
+   "name": "Quick Trigger",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 5,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_damage",
+   "name": "Ripe Power",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 5,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_extra_projectile",
+   "name": "Extra Barrel",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_crit_chance",
+   "name": "Lucky Pips",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 4,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_crit_damage",
+   "name": "Juicy Crits",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 4,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_armour_pierce",
+   "name": "Armour Peeler",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_blast_radius",
+   "name": "Big Squeeze",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_extra_shield",
+   "name": "Peel Plating",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_hit_immunity",
+   "name": "Slippery Skin",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_max_health",
+   "name": "Hearty Breakfast",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_shield_regen",
+   "name": "Fresh Peel",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_emergency",
+   "name": "Second Wind",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_collision_guard",
+   "name": "Bumper Plating",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_move_speed",
+   "name": "Tail Wind",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_pickup_radius",
+   "name": "Orange Magnet",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_xp_gain",
+   "name": "Quick Learner",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_special_cooldown",
+   "name": "Cool Head",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_drone_boost",
+   "name": "Drone Tuning",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_reroll",
+   "name": "Second Opinion",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_zen_gain",
+   "name": "Deep Breaths",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_zen_duration",
+   "name": "Long Exhale",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_zen_radius",
+   "name": "Wide Calm",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_zen_shockwaves",
+   "name": "Ripples",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_zen_ultimate",
+   "name": "Inner Sun",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 3,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "perk_zen_shield",
+   "name": "Calm Shell",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Perk",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "core_ember",
+   "name": "Ember Core",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Core",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "core_frost",
+   "name": "Frost Core",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Core",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "core_storm",
+   "name": "Storm Core",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Core",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "core_sprout",
+   "name": "Sprout Core",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Core",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "core_sunstone",
+   "name": "Sunstone Core",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Core",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "core_prism",
+   "name": "Prism Core",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Core",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "core_tidal",
+   "name": "Tidal Core",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Core",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 2,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_steam",
+   "name": "Steam Explosion",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_conductive",
+   "name": "Conductive Storm",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_thunderstorm",
+   "name": "Cosmic Thunderstorm",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_blackflame",
+   "name": "Black Flame Vortex",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_crystal",
+   "name": "Crystal Refraction",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_solarbloom",
+   "name": "Solar Bloom",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_healingrain",
+   "name": "Healing Rain",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_fracture",
+   "name": "Dimensional Fracture",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_meteor",
+   "name": "Meteor Barrage",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_dronenet",
+   "name": "Electric Drone Network",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_singblades",
+   "name": "Singularity Blades",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "syn_celestial",
+   "name": "Celestial Orange Cannon",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Synergy",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "surv_overdrive",
+   "name": "Endless Overdrive",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Survival",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "surv_scavenger",
+   "name": "Scavenger's Luck",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Survival",
+   "rarity": "Rare",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "surv_last_stand",
+   "name": "Last Stand",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Survival",
+   "rarity": "Epic",
+   "weapon": "",
+   "maxStacks": 1,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bonus_juice",
+   "name": "Fresh Juice",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Consolation",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 9999,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bonus_coins",
+   "name": "Coin Stash",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Consolation",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 9999,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  },
+  {
+   "id": "bonus_calm",
+   "name": "Quiet Moment",
+   "state": "Compiled",
+   "productionReady": false,
+   "category": "Consolation",
+   "rarity": "Common",
+   "weapon": "",
+   "maxStacks": 9999,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    }
+   }
+  }
+ ],
+ "worlds": [
+  {
+   "id": "orange_island",
+   "name": "Orange Island",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "coconut_crusher",
+   "finalBoss": "orange_devourer",
+   "enemies": 7,
+   "timelineEvents": 74,
+   "objectives": 3,
+   "duration": 175.5,
+   "environment": "env_orange_island",
+   "music": "music_orange_island",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  },
+  {
+   "id": "emerald_amazon",
+   "name": "Emerald Amazon",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "vine_serpent",
+   "finalBoss": "titan_crocodile",
+   "enemies": 8,
+   "timelineEvents": 100,
+   "objectives": 3,
+   "duration": 205.5,
+   "environment": "env_emerald_amazon",
+   "music": "music_emerald_amazon",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  },
+  {
+   "id": "candy_cosmos",
+   "name": "Candy Cosmos",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "marshmallow_mech",
+   "finalBoss": "candy_colossus",
+   "enemies": 8,
+   "timelineEvents": 111,
+   "objectives": 3,
+   "duration": 196,
+   "environment": "env_candy_cosmos",
+   "music": "music_candy_cosmos",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  },
+  {
+   "id": "ocean_of_dreams",
+   "name": "Ocean of Dreams",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "jellyfish_queen",
+   "finalBoss": "kraken_nautilus",
+   "enemies": 8,
+   "timelineEvents": 120,
+   "objectives": 3,
+   "duration": 215,
+   "environment": "env_ocean_of_dreams",
+   "music": "music_ocean_of_dreams",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  },
+  {
+   "id": "frost_kingdom",
+   "name": "Frost Kingdom",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "frostbite_yeti",
+   "finalBoss": "aurora_dragon",
+   "enemies": 8,
+   "timelineEvents": 112,
+   "objectives": 3,
+   "duration": 194,
+   "environment": "env_frost_kingdom",
+   "music": "music_frost_kingdom",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  },
+  {
+   "id": "volcano_realm",
+   "name": "Volcano Realm",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "magma_golem",
+   "finalBoss": "inferno_phoenix",
+   "enemies": 8,
+   "timelineEvents": 123,
+   "objectives": 3,
+   "duration": 217.5,
+   "environment": "env_volcano_realm",
+   "music": "music_volcano_realm",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  },
+  {
+   "id": "sky_temple",
+   "name": "Sky Temple",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "storm_griffin",
+   "finalBoss": "celestial_guardian",
+   "enemies": 8,
+   "timelineEvents": 119,
+   "objectives": 3,
+   "duration": 219.5,
+   "environment": "env_sky_temple",
+   "music": "music_sky_temple",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  },
+  {
+   "id": "cyber_city",
+   "name": "Cyber City",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "neon_enforcer",
+   "finalBoss": "cyber_overlord",
+   "enemies": 7,
+   "timelineEvents": 141,
+   "objectives": 3,
+   "duration": 231.5,
+   "environment": "env_cyber_city",
+   "music": "music_cyber_city",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  },
+  {
+   "id": "asteroid_frontier",
+   "name": "Asteroid Frontier",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "asteroid_behemoth",
+   "finalBoss": "starship_leviathan",
+   "enemies": 7,
+   "timelineEvents": 127,
+   "objectives": 3,
+   "duration": 230,
+   "environment": "env_asteroid_frontier",
+   "music": "music_asteroid_frontier",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  },
+  {
+   "id": "gravity_galaxy",
+   "name": "Gravity Galaxy",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "wormhole_serpent",
+   "finalBoss": "singularity_titan",
+   "enemies": 8,
+   "timelineEvents": 123,
+   "objectives": 3,
+   "duration": 250.5,
+   "environment": "env_gravity_galaxy",
+   "music": "music_gravity_galaxy",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  },
+  {
+   "id": "dream_wonderland",
+   "name": "Dream Wonderland",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "clockwork_teddy",
+   "finalBoss": "dream_eater",
+   "enemies": 8,
+   "timelineEvents": 119,
+   "objectives": 3,
+   "duration": 231.5,
+   "environment": "env_dream_wonderland",
+   "music": "music_dream_wonderland",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  },
+  {
+   "id": "nightmare_citadel",
+   "name": "Nightmare Citadel",
+   "state": "Compiled",
+   "productionReady": false,
+   "midBoss": "midnight_emperor",
+   "finalBoss": "nightmare_king",
+   "enemies": 8,
+   "timelineEvents": 116,
+   "objectives": 3,
+   "duration": 233,
+   "environment": "env_nightmare_citadel",
+   "music": "music_nightmare_citadel",
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Backdrop inspected in the preview harness only; scenery props are prototype models."
+    },
+    "audio": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": "Music track renders and passes signal checks; nobody has listened to it."
+    }
+   }
+  }
+ ],
+ "bosses": [
+  {
+   "id": "coconut_crusher",
+   "name": "Coconut Crusher",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "orange_island",
+   "final": false,
+   "phases": 2,
+   "attacks": 6,
+   "modules": 2,
+   "health": 9000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "orange_devourer",
+   "name": "Orange Devourer",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "orange_island",
+   "final": true,
+   "phases": 3,
+   "attacks": 12,
+   "modules": 3,
+   "health": 22000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "vine_serpent",
+   "name": "Vine Serpent",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "emerald_amazon",
+   "final": false,
+   "phases": 2,
+   "attacks": 8,
+   "modules": 2,
+   "health": 9000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "titan_crocodile",
+   "name": "Titan Crocodile",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "emerald_amazon",
+   "final": true,
+   "phases": 3,
+   "attacks": 12,
+   "modules": 4,
+   "health": 17500,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "marshmallow_mech",
+   "name": "Marshmallow Mech",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "candy_cosmos",
+   "final": false,
+   "phases": 3,
+   "attacks": 11,
+   "modules": 3,
+   "health": 9000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "candy_colossus",
+   "name": "The Candy Colossus",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "candy_cosmos",
+   "final": true,
+   "phases": 4,
+   "attacks": 16,
+   "modules": 3,
+   "health": 18500,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "jellyfish_queen",
+   "name": "Jellyfish Queen",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "ocean_of_dreams",
+   "final": false,
+   "phases": 2,
+   "attacks": 8,
+   "modules": 3,
+   "health": 8000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "kraken_nautilus",
+   "name": "Kraken Nautilus",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "ocean_of_dreams",
+   "final": true,
+   "phases": 3,
+   "attacks": 12,
+   "modules": 5,
+   "health": 22000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "frostbite_yeti",
+   "name": "Frostbite Yeti",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "frost_kingdom",
+   "final": false,
+   "phases": 2,
+   "attacks": 9,
+   "modules": 3,
+   "health": 9000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "aurora_dragon",
+   "name": "Aurora Dragon",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "frost_kingdom",
+   "final": true,
+   "phases": 3,
+   "attacks": 14,
+   "modules": 3,
+   "health": 20000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "magma_golem",
+   "name": "Magma Golem",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "volcano_realm",
+   "final": false,
+   "phases": 3,
+   "attacks": 12,
+   "modules": 4,
+   "health": 8000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "inferno_phoenix",
+   "name": "Inferno Phoenix",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "volcano_realm",
+   "final": true,
+   "phases": 3,
+   "attacks": 15,
+   "modules": 5,
+   "health": 13600,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "storm_griffin",
+   "name": "Storm Griffin",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "sky_temple",
+   "final": false,
+   "phases": 2,
+   "attacks": 10,
+   "modules": 3,
+   "health": 9400,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "celestial_guardian",
+   "name": "Celestial Guardian",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "sky_temple",
+   "final": true,
+   "phases": 3,
+   "attacks": 15,
+   "modules": 3,
+   "health": 17000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "neon_enforcer",
+   "name": "Neon Enforcer",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "cyber_city",
+   "final": false,
+   "phases": 3,
+   "attacks": 13,
+   "modules": 2,
+   "health": 6100,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "cyber_overlord",
+   "name": "Cyber Overlord",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "cyber_city",
+   "final": true,
+   "phases": 3,
+   "attacks": 16,
+   "modules": 5,
+   "health": 12600,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "asteroid_behemoth",
+   "name": "Asteroid Behemoth",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "asteroid_frontier",
+   "final": false,
+   "phases": 3,
+   "attacks": 13,
+   "modules": 3,
+   "health": 8200,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "starship_leviathan",
+   "name": "Starship Leviathan",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "asteroid_frontier",
+   "final": true,
+   "phases": 3,
+   "attacks": 16,
+   "modules": 6,
+   "health": 13000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "wormhole_serpent",
+   "name": "Wormhole Serpent",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "gravity_galaxy",
+   "final": false,
+   "phases": 2,
+   "attacks": 8,
+   "modules": 3,
+   "health": 5400,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "singularity_titan",
+   "name": "Singularity Titan",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "gravity_galaxy",
+   "final": true,
+   "phases": 3,
+   "attacks": 15,
+   "modules": 5,
+   "health": 11000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "clockwork_teddy",
+   "name": "The Clockwork Teddy",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "dream_wonderland",
+   "final": false,
+   "phases": 2,
+   "attacks": 9,
+   "modules": 3,
+   "health": 5300,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "dream_eater",
+   "name": "Dream Eater",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "dream_wonderland",
+   "final": true,
+   "phases": 4,
+   "attacks": 19,
+   "modules": 3,
+   "health": 11500,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "midnight_emperor",
+   "name": "The Midnight Emperor",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "nightmare_citadel",
+   "final": false,
+   "phases": 2,
+   "attacks": 9,
+   "modules": 3,
+   "health": 5000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  },
+  {
+   "id": "nightmare_king",
+   "name": "The Nightmare King",
+   "state": "Compiled",
+   "productionReady": false,
+   "world": "nightmare_citadel",
+   "final": true,
+   "phases": 4,
+   "attacks": 21,
+   "modules": 5,
+   "health": 15000,
+   "facets": {
+    "rules": {
+     "state": "Tested",
+     "how": "sim-tests",
+     "note": ""
+    },
+    "unity": {
+     "state": "Compiled",
+     "how": "unity-compile",
+     "note": ""
+    },
+    "visual": {
+     "state": "Compiled",
+     "how": "preview",
+     "note": "Procedural model generated by code; inspected only as preview renders. Prototype-quality art."
+    }
+   }
+  }
+ ]
+}

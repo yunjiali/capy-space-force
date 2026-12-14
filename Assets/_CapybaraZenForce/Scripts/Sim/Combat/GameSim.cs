@@ -42,6 +42,7 @@ namespace CapybaraZenForce.Sim
         public int BossDamageTaken;         // hits taken during boss fights
         public readonly List<string> SynergiesDiscovered = new List<string>();
         public readonly List<string> BossesDefeatedIds = new List<string>();
+        public readonly List<float> BossesDefeatedTimes = new List<float>();   // fight length of each entry above, in seconds
         public readonly List<string> BossesNoDamageIds = new List<string>();
         public bool Evolved;
     }

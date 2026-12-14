@@ -36,6 +36,7 @@ families, 4 game modes. Do not shrink the scope silently; record any shortfall i
     Assets/_CapybaraZenForce/
       Scripts/Sim/        engine-free simulation, content DB, procedural generation, save logic
       Scripts/Game/       Unity runtime: bootstrap, rendering, VFX, UI Toolkit screens, audio, input
+      Scripts/GameUrp/    the only assembly that references URP volume types (post-processing backend)
       Editor/             ProjectBuilder (Tools > CAPYBARA Space Force > Build Game Content)
       Tests/              Unity Test Framework tests (EditMode tests are also run by dotnet)
       Shaders/            URP-compatible HLSL shaders (beam core maths lives in *.hlsl includes)
@@ -46,6 +47,8 @@ families, 4 game modes. Do not shrink the scope silently; record any shortfall i
       UnityCompileCheck/  compiles Scripts/Game + Editor against Unity reference assemblies
       Preview/            headless Chromium harness rendering beam shaders + procedural meshes
       Bake/               dotnet tools that bake audio / content JSON / debug renders
+      ShaderCheck/        glslang-based static check of every shader pass
+      CI/                 continuous-integration template (not installed under .github)
     docs/                 design, architecture, progress, known issues, manifests
 
 ## Everyday commands
@@ -55,6 +58,20 @@ families, 4 game modes. Do not shrink the scope silently; record any shortfall i
 
     # Compile-check the Unity layer against real Unity reference assemblies (needs UNITY_REF)
     Tools/UnityCompileCheck/check.sh
+
+    # Static checks: shaders (glslang), sound identifiers, style classes, font glyphs
+    python3 Tools/ShaderCheck/check.py
+    python3 Tools/check_sound_ids.py
+    python3 Tools/check_uss_classes.py
+    python3 Tools/check_ui_glyphs.py       # needs fonttools
+
+    # Keep generated files in step after adding files, worlds or content
+    python3 Tools/gen_meta.py
+    python3 Tools/gen_world_scenes.py
+    python3 Tools/gen_manifest.py          # docs/CONTENT_MANIFEST.{json,md}; states live in this script
+
+    # Headless balance runner: validate | catalogue | sounds | world | dps | stress | probe | trace
+    dotnet run --project Tools/SimTests/Balance -c Release -- world all
 
     # Rebuild generated content inside Unity (requires a licensed Editor)
     Unity -batchmode -quit -projectPath . -executeMethod CapybaraZenForce.Editor.ProjectBuilder.BuildAll

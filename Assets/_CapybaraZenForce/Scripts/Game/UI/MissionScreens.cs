@@ -98,7 +98,7 @@ namespace CapybaraZenForce.Game
                 VisualElement card = UiKit.Card(Ui, u.Name, tag, body, () => run.ChooseUpgrade(option), classes);
                 card.style.width = Ui.Landscape ? 420 : Length.Percent(88);
                 card.style.minHeight = Ui.Landscape ? 340 : 200;
-                if (u.MaxStacks > 1) card.Add(Text(have > 0 ? "Level " + have + " → " + (have + 1) + " of " + u.MaxStacks : "New  ·  up to level " + u.MaxStacks, "czf-small czf-cyan"));
+                if (u.MaxStacks > 1) card.Add(Text(have > 0 ? "Level " + have + " to " + (have + 1) + " of " + u.MaxStacks : "New  ·  up to level " + u.MaxStacks, "czf-small czf-cyan"));
                 else if (u.Category == UpgradeCategory.NewSecondary) card.Add(Text("New secondary weapon", "czf-small czf-cyan"));
                 else if (u.Category == UpgradeCategory.Evolution) card.Add(Text("Weapon evolution", "czf-small czf-gold"));
                 else if (u.Category == UpgradeCategory.Synergy) card.Add(Text("Synergy", "czf-small czf-gold"));

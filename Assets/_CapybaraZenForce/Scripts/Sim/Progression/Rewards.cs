@@ -132,6 +132,8 @@ namespace CapybaraZenForce.Sim
                 BossRecord b = p.Boss(st.BossesDefeatedIds[i]);
                 if (b.Defeats == 0) r.NewBosses.Add(st.BossesDefeatedIds[i]);
                 b.Seen = true; b.Defeats++;
+                float fight = i < st.BossesDefeatedTimes.Count ? st.BossesDefeatedTimes[i] : 0f;
+                if (fight > 0f && (b.BestTime <= 0f || fight < b.BestTime)) b.BestTime = fight;
                 if (d > b.BestDifficulty) b.BestDifficulty = d;
             }
             for (int i = 0; i < st.BossesNoDamageIds.Count; i++) p.Boss(st.BossesNoDamageIds[i]).NoDamage = true;

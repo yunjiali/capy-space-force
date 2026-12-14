@@ -375,6 +375,7 @@ namespace CapybaraZenForce.Sim
             sim.Bosses.Remove(this);
             sim.Stats.BossesDefeated++;
             sim.Stats.BossesDefeatedIds.Add(Def.Id);
+            sim.Stats.BossesDefeatedTimes.Add(FightTime);
             if (sim.Stats.DamageTaken == DamageTakenAtStart) sim.Stats.BossesNoDamageIds.Add(Def.Id);
             sim.Events.Add(SimEventType.BossDefeated, X, Y, FightTime, 0f, Def.Index, Def.IsFinal ? 1 : 0);
             sim.Events.Add(SimEventType.Explosion, X, Y, Def.Radius * 4f, 0f, 1);

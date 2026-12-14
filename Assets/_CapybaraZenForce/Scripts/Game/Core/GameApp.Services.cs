@@ -47,6 +47,11 @@ namespace CapybaraZenForce.Game
             Ui = gameObject.AddComponent<UiRoot>();
             Ui.Initialise(this);
             ApplySettings();
+#if !UNITY_EDITOR
+            // Desktop players only: restore the saved window mode (phones and consoles are always full screen).
+            if (!Application.isMobilePlatform && !Application.isConsolePlatform && Screen.fullScreen != Settings.Fullscreen)
+                Screen.fullScreen = Settings.Fullscreen;
+#endif
         }
 
         // ---- profile ---------------------------------------------------------------------------------------------------

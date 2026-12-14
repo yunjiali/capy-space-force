@@ -506,6 +506,17 @@ namespace CapybaraZenForce.Tests
             Assert.Greater(r.Crystals, 0);
             Assert.AreEqual(r.CrystalsTotal, p.Crystals);
             CollectionAssert.Contains(r.NewAchievements, "ach_rush_1");
+
+            // Each boss keeps its own best fight time for the collection screen, and only a faster fight replaces it.
+            foreach (string id in order) Assert.Greater(p.Boss(id).BestTime, 0f, id);
+            float first = p.Boss(order[0]).BestTime;
+            Assert.Less(first, p.RushSet(set.Id).BestTime);
+            sim.Stats.BossesDefeatedTimes[0] = first + 10f;
+            Rewards.Apply(p, Rewards.Evaluate(sim, set.Id), sim);
+            Assert.AreEqual(first, p.Boss(order[0]).BestTime);
+            sim.Stats.BossesDefeatedTimes[0] = first * 0.5f;
+            Rewards.Apply(p, Rewards.Evaluate(sim, set.Id), sim);
+            Assert.AreEqual(first * 0.5f, p.Boss(order[0]).BestTime, 1e-4f);
         }
 
         [Test]
