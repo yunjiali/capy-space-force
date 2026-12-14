@@ -172,6 +172,20 @@ route is a real Unity WebGL build made in GitHub Actions and published to the Ne
   assemblies; never built.
 - `.github/workflows/webgl-netlify.yml` and the instructions in `docs/BUILD_GUIDE.md`, section 4.
 
+What has really happened in GitHub Actions so far (2026-12-14):
+
+- Run 49258540827 (commit `ffc4471`) **failed, as designed**, at the first step, *Check the required
+  secrets*: `Missing repository secret(s): UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD
+  NETLIFY_AUTH_TOKEN`. Unity was never started; nothing was built or published.
+- That run also showed the digest job posting an empty digest (the GitHub command-line tool would not
+  print a log with colour codes in it). Fixed in `b38d221` by fetching the log with `curl`; run
+  49259094746 on that commit stopped at the same first step and its digest carried the log text.
+- The Editor image the builder will ask for, `unityci/editor:ubuntu-6000.3.28f1-webgl-3`, exists on
+  Docker Hub (registry answered 200 for its manifest). Whether the project imports in it is unknown.
+- Job logs can also be read straight from the API
+  (`gh api repos/<owner>/<repo>/actions/jobs/<job id>/logs`), so the digest is a convenience, not
+  the only way in.
+
 Waiting on the owner: the repository secrets `UNITY_LICENSE` (or `UNITY_SERIAL`), `UNITY_EMAIL`,
 `UNITY_PASSWORD` and `NETLIFY_AUTH_TOKEN`. Once they exist, every push runs the build; the first
 runs are expected to fail on import errors, which is the same work as step 1 of section 7, done
