@@ -37,6 +37,8 @@ jobs:
   build:
     name: Build and deploy
     runs-on: ubuntu-latest
+    # The owner keeps the secrets in this GitHub environment rather than at repository level.
+    environment: UNITY_CONFIG
     timeout-minutes: 120
     steps:
       - name: Check the required secrets
@@ -53,7 +55,7 @@ jobs:
           if [ -z "$UNITY_PASSWORD" ]; then missing="$missing UNITY_PASSWORD"; fi
           if [ -z "$NETLIFY_AUTH_TOKEN" ]; then missing="$missing NETLIFY_AUTH_TOKEN"; fi
           if [ -n "$missing" ]; then
-            echo "::error::Missing repository secret(s):$missing. See docs/BUILD_GUIDE.md, 'Browser test build'."
+            echo "::error::Missing secret(s) in the UNITY_CONFIG environment:$missing. See docs/BUILD_GUIDE.md, 'Browser test build'."
             exit 1
           fi
 

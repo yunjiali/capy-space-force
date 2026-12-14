@@ -158,7 +158,9 @@ the working branch that touches `Assets`, `Packages`, `ProjectSettings` or the w
 on demand. A second job publishes a digest of the Unity log as a check run named *Unity log digest*
 on the commit.
 
-It needs these repository secrets (GitHub > the repository > Settings > Secrets and variables >
+It needs these secrets in the GitHub environment `UNITY_CONFIG` (the repository > Settings >
+Environments; the build job names that environment), or as repository secrets if the `environment:`
+line is removed (Settings > Secrets and variables >
 Actions). Nobody but the owner can provide them, and they must never be committed:
 
 | Secret | What it is |
