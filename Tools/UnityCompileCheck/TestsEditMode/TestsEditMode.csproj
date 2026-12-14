@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>CapybaraZenForce.Tests.EditMode</AssemblyName>
+    <DefineConstants>$(UnityDefinesEditor);DEBUG</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/_CapybaraZenForce/Tests/EditMode/**/*.cs" LinkBase="EditMode" />
+    <ProjectReference Include="../../SimTests/Sim/CapybaraZenForce.Sim.csproj" />
+    <ProjectReference Include="../Game/Game.csproj" />
+    <ProjectReference Include="../Editor/Editor.csproj" />
+    <ProjectReference Include="../UnityEngine.TestRunner/UnityEngine.TestRunner.csproj" />
+    <Reference Include="$(UnityRef)/Resources/PackageManager/BuiltInPackages/com.unity.ext.nunit/net40/unity-custom/nunit.framework.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>UnityEngine.TestRunner</AssemblyName>
+    <DefineConstants>$(UnityDefinesEditor);DEBUG</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(UnityRef)/Resources/PackageManager/BuiltInPackages/com.unity.test-framework/UnityEngine.TestRunner/**/*.cs" />
+    <Reference Include="$(UnityRef)/Resources/PackageManager/BuiltInPackages/com.unity.ext.nunit/net40/unity-custom/nunit.framework.dll" Private="false" />
+  </ItemGroup>
+</Project>

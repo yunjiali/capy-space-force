@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CapybaraZenForce.Game compiled the way a release player build compiles it: no UNITY_EDITOR, no editor assemblies. -->
+  <PropertyGroup>
+    <AssemblyName>CapybaraZenForce.Game</AssemblyName>
+    <UnityEditorRefs>false</UnityEditorRefs>
+    <DefineConstants>$(UnityDefinesCommon)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/_CapybaraZenForce/Scripts/Game/**/*.cs" LinkBase="Game" />
+    <ProjectReference Include="../../SimTests/Sim/CapybaraZenForce.Sim.csproj" />
+    <ProjectReference Include="../Unity.InputSystem/Unity.InputSystem.csproj" />
+  </ItemGroup>
+</Project>

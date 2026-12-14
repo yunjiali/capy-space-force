@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>CapybaraZenForce.Editor</AssemblyName>
+    <DefineConstants>$(UnityDefinesEditor);DEBUG</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/_CapybaraZenForce/Editor/**/*.cs" LinkBase="Editor" />
+    <ProjectReference Include="../../SimTests/Sim/CapybaraZenForce.Sim.csproj" />
+    <ProjectReference Include="../Game/Game.csproj" />
+    <ProjectReference Include="../Unity.InputSystem/Unity.InputSystem.csproj" />
+  </ItemGroup>
+</Project>

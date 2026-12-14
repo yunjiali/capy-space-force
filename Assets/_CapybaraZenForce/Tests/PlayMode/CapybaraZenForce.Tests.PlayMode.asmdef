@@ -1,0 +1,24 @@
+{
+    "name": "CapybaraZenForce.Tests.PlayMode",
+    "rootNamespace": "CapybaraZenForce.Tests.PlayMode",
+    "references": [
+        "CapybaraZenForce.Sim",
+        "CapybaraZenForce.Game",
+        "Unity.InputSystem",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

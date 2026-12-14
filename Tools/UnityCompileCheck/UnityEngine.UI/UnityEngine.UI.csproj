@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>UnityEngine.UI</AssemblyName>
+    <DefineConstants>$(UnityDefinesEditor);PACKAGE_PHYSICS;PACKAGE_ANIMATION;PACKAGE_UITOOLKIT;PACKAGE_INPUTSYSTEM</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(UnityRef)/Resources/PackageManager/BuiltInPackages/com.unity.ugui/Runtime/UGUI/**/*.cs" />
+  </ItemGroup>
+</Project>

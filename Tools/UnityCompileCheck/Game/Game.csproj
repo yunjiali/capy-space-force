@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- CapybaraZenForce.Game compiled the way the Editor compiles it (UNITY_EDITOR defined). -->
+  <PropertyGroup>
+    <AssemblyName>CapybaraZenForce.Game</AssemblyName>
+    <DefineConstants>$(UnityDefinesEditor);DEBUG;DEVELOPMENT_BUILD</DefineConstants>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/_CapybaraZenForce/Scripts/Game/**/*.cs" LinkBase="Game" />
+    <ProjectReference Include="../../SimTests/Sim/CapybaraZenForce.Sim.csproj" />
+    <ProjectReference Include="../Unity.InputSystem/Unity.InputSystem.csproj" />
+  </ItemGroup>
+</Project>

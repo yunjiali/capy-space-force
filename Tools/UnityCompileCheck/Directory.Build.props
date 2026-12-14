@@ -1,0 +1,27 @@
+<Project>
+  <!--
+    Compiles the Unity-side C# (Scripts/Game, Editor, Tests) outside the Editor against the real Unity
+    reference assemblies. UNITY_REF must point at an Editor's Data directory (…/Editor/Data) of the
+    pinned Unity version. Source packages (UGUI, Input System, Test Framework) are compiled from the
+    package sources shipped with that Editor. This is a compile check only: nothing here runs Unity.
+  -->
+  <PropertyGroup>
+    <UnityRef Condition="'$(UnityRef)' == ''">$(UNITY_REF)</UnityRef>
+    <UnityPkg Condition="'$(UnityPkg)' == ''">$(UNITY_PKG)</UnityPkg>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DebugType>none</DebugType>
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS0414;CS0618;CS0612;CS0108;CS0114;CS0067;CS1591;CS0436;CS0219;CS0168;CS0162;CS8632;CS0419;CS1570;CS1572;CS1573;CS1574;CS1584;CS1587;CS1658;CS1711;CS0660;CS0661;CS0659;CS0809;CS0672;CS0282;CS0109;CS0472;CS0429;CS0420;CS0652;CS0628;CS0105;CS1998</NoWarn>
+    <UnityDefinesCommon>UNITY_6000;UNITY_6000_3;UNITY_6000_3_OR_NEWER;UNITY_6000_2_OR_NEWER;UNITY_6000_1_OR_NEWER;UNITY_6000_0_OR_NEWER;UNITY_2023_3_OR_NEWER;UNITY_2023_2_OR_NEWER;UNITY_2023_1_OR_NEWER;UNITY_2022_3_OR_NEWER;UNITY_2022_2_OR_NEWER;UNITY_2022_1_OR_NEWER;UNITY_2021_3_OR_NEWER;UNITY_2021_2_OR_NEWER;UNITY_2021_1_OR_NEWER;UNITY_2020_3_OR_NEWER;UNITY_2020_2_OR_NEWER;UNITY_2020_1_OR_NEWER;UNITY_2019_4_OR_NEWER;UNITY_2019_3_OR_NEWER;UNITY_2019_2_OR_NEWER;UNITY_2019_1_OR_NEWER;UNITY_2018_4_OR_NEWER;UNITY_2018_3_OR_NEWER;UNITY_5_3_OR_NEWER;UNITY_STANDALONE;UNITY_STANDALONE_LINUX;ENABLE_INPUT_SYSTEM;NET_STANDARD_2_1;NET_STANDARD;UNITY_INCLUDE_TESTS;CSHARP_7_OR_LATER;CSHARP_7_3_OR_NEWER</UnityDefinesCommon>
+    <UnityDefinesEditor>$(UnityDefinesCommon);UNITY_EDITOR;UNITY_EDITOR_LINUX;UNITY_EDITOR_64</UnityDefinesEditor>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(UnityRef)/Managed/UnityEngine/UnityEngine*.dll" Private="false" />
+    <Reference Include="$(UnityRef)/Managed/UnityEngine/UnityEditor*.dll" Private="false" Condition="'$(UnityEditorRefs)' != 'false'" />
+    <Reference Include="$(UnityRef)/Managed/UnityEngine/Unity.*.dll" Private="false" Condition="'$(UnityEditorRefs)' != 'false'" />
+  </ItemGroup>
+</Project>

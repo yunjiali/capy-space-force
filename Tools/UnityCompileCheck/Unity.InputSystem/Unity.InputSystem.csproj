@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Input System package compiled the way a player build compiles it (no UNITY_EDITOR). -->
+  <PropertyGroup>
+    <AssemblyName>Unity.InputSystem</AssemblyName>
+    <UnityEditorRefs>false</UnityEditorRefs>
+    <DefineConstants>$(UnityDefinesCommon);DEBUG;UNITY_INPUT_SYSTEM_ENABLE_PHYSICS;UNITY_INPUT_SYSTEM_ENABLE_UI;UNITY_INPUT_SYSTEM_PLATFORM_SCROLL_DELTA;UNITY_INPUT_SYSTEM_INPUT_MODULE_SCROLL_DELTA;UNITY_INPUT_SYSTEM_INPUT_MODULE_NAVIGATION_DEVICE_TYPE;UNITY_INPUT_SYSTEM_SENDPOINTERHOVERTOPARENT;UNITY_INPUT_SYSTEM_PLATFORM_POLLING_FREQUENCY</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Folders with their own .asmdef are separate assemblies and are not part of this one. -->
+    <Compile Include="$(UnityPkg)/inputsystem/package/InputSystem/**/*.cs"
+             Exclude="$(UnityPkg)/inputsystem/package/InputSystem/Editor/Plugins/InputForUI/**;$(UnityPkg)/inputsystem/package/InputSystem/Runtime/Plugins/InputForUI/**" />
+    <ProjectReference Include="../UnityEngine.UI/UnityEngine.UI.csproj" />
+  </ItemGroup>
+</Project>
